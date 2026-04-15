@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
-function FloodSafe() {
+function FloodSafe({ userId }) {
   const [location, setLocation] = useState(null);
   const [weather, setWeather] = useState(null);
   const [alerts, setAlerts] = useState([]);
@@ -29,7 +29,7 @@ function FloodSafe() {
       const response = await axios.post('/api/floodsafe/alerts', {
         latitude: location.latitude,
         longitude: location.longitude,
-        userId: 'demo-user'
+        userId
       });
       setWeather(response.data.weather);
       setAlerts(response.data.alerts);

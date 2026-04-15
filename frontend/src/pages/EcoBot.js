@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 
-function EcoBot() {
+function EcoBot({ language }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
-  const [language, setLanguage] = useState('english');
   const [loading, setLoading] = useState(false);
 
   const sendMessage = async () => {
@@ -33,14 +32,6 @@ function EcoBot() {
     <div className="page-container">
       <h2>🤖 EcoBot</h2>
       <p>Ask questions about climate change, farming, and environmental issues</p>
-
-      <div style={{ marginBottom: '1rem' }}>
-        <label>Language: </label>
-        <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-          <option value="english">English</option>
-          <option value="kinyarwanda">Kinyarwanda</option>
-        </select>
-      </div>
 
       <div className="chat-container">
         {messages.map((msg, index) => (

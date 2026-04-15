@@ -15,6 +15,7 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/ecorise',
 }).then(() => console.log('MongoDB connected'))
   .catch(err => console.error('MongoDB connection error:', err));
 
+app.use('/api/auth', require('./routes/auth'));
 app.use('/api/wastesnap', require('./routes/wastesnap'));
 app.use('/api/floodsafe', require('./routes/floodsafe'));
 app.use('/api/ecobot', require('./routes/ecobot'));

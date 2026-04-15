@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 
-function WasteSnap() {
+function WasteSnap({ userId }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -16,7 +16,7 @@ function WasteSnap() {
     setLoading(true);
     const formData = new FormData();
     formData.append('image', selectedFile);
-    formData.append('userId', 'demo-user');
+    formData.append('userId', userId);
 
     try {
       const response = await axios.post('/api/wastesnap/analyze', formData, {
