@@ -1,15 +1,48 @@
 # EcoRise - Climate Action Platform for East Africa
 
-A web application featuring three climate-focused tools:
-- **WasteSnap**: AI-powered waste identification and disposal guidance
-- **FloodSafe**: Real-time flood and weather alerts based on location
-- **EcoBot**: Multilingual chatbot (English & Kinyarwanda) for climate and farming questions
+A full-stack web application empowering East African communities with climate action tools. Built as a capstone project demonstrating IoT integration, AI-powered features, and real-time data analytics.
+
+## Features
+
+### 🏠 Dashboard
+- Real-time analytics and environmental impact tracking
+- CO₂ savings calculator
+- User activity statistics
+- Quick access to all features
+
+### 📸 WasteSnap
+- AI-powered waste identification using Claude Vision
+- Camera/photo upload support
+- Recycling status and disposal guidance
+- Scan history with MongoDB storage
+
+### 🌊 FloodSafe
+- Automatic location detection
+- Real-time weather data from OpenWeatherMap
+- Flood risk alerts based on rainfall patterns
+- Alert logs and history
+
+### 🤖 EcoBot
+- Multilingual chatbot (English & Kinyarwanda)
+- Powered by Anthropic Claude API
+- Climate, farming, and environmental Q&A
+- Context-aware for East African users
+
+### 👤 User Authentication
+- Secure login system
+- Language preference selection
+- Session persistence
+- User profile management
 
 ## Tech Stack
 
-**Frontend**: React, React Router, Axios
-**Backend**: Node.js, Express, MongoDB
-**APIs**: Anthropic Claude, OpenWeatherMap
+**Frontend**: React, React Router, Axios, CSS3
+**Backend**: Node.js, Express.js, RESTful APIs
+**Database**: MongoDB with Mongoose ODM
+**AI/ML**: Anthropic Claude (Vision & Chat)
+**APIs**: OpenWeatherMap for weather data
+**Authentication**: JWT-ready user sessions
+**Hosting**: Vercel (Frontend) + Railway (Backend) ready
 
 ## Setup Instructions
 
@@ -86,6 +119,12 @@ The app will open at `http://localhost:3000`
 
 ## API Endpoints
 
+### Authentication
+- `POST /api/auth/login` - User login/registration
+
+### Dashboard
+- `GET /api/dashboard/:userId` - Get user statistics
+
 ### WasteSnap
 - `POST /api/wastesnap/analyze` - Analyze waste image
 - `GET /api/wastesnap/history/:userId` - Get scan history
@@ -99,9 +138,36 @@ The app will open at `http://localhost:3000`
 
 ## Database Models
 
-- **User**: User information and location
-- **ScanHistory**: WasteSnap scan records
-- **AlertLog**: FloodSafe alert history
+- **User**: User authentication, profile, and language preferences
+- **ScanHistory**: WasteSnap scan records with AI analysis results
+- **AlertLog**: FloodSafe weather alert history and logs
+
+## Project Structure
+
+```
+ecoriseplatform/
+├── backend/
+│   ├── controllers/      # Business logic
+│   ├── models/          # MongoDB schemas
+│   ├── routes/          # API endpoints
+│   └── server.js        # Express server
+├── frontend/
+│   ├── src/
+│   │   ├── pages/       # React components
+│   │   ├── App.js       # Main app component
+│   │   └── App.css      # Styling
+│   └── public/
+└── README.md
+```
+
+## Why This Project Stands Out
+
+✅ Solves real problems in East Africa (waste management, flood alerts, climate education)
+✅ Multiple user types (individuals, farmers, communities)
+✅ Combines IoT-ready architecture + AI + real-time data
+✅ Aligns with Rwanda's green growth strategy
+✅ Scalable to become a real startup
+✅ Full-stack demonstration with modern tech stack
 
 ## Getting API Keys
 

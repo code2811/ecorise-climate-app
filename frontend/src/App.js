@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
 import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
 import WasteSnap from './pages/WasteSnap';
 import FloodSafe from './pages/FloodSafe';
 import EcoBot from './pages/EcoBot';
@@ -46,7 +47,8 @@ function App() {
         <nav className="navbar">
           <h1>🌍 EcoRise</h1>
           <div className="nav-links">
-            <Link to="/">WasteSnap</Link>
+            <Link to="/">Dashboard</Link>
+            <Link to="/wastesnap">WasteSnap</Link>
             <Link to="/floodsafe">FloodSafe</Link>
             <Link to="/ecobot">EcoBot</Link>
             <select value={language} onChange={handleLanguageChange} className="lang-select">
@@ -57,7 +59,8 @@ function App() {
           </div>
         </nav>
         <Routes>
-          <Route path="/" element={<WasteSnap userId={user._id} language={language} />} />
+          <Route path="/" element={<Dashboard userId={user._id} userName={user.name} />} />
+          <Route path="/wastesnap" element={<WasteSnap userId={user._id} language={language} />} />
           <Route path="/floodsafe" element={<FloodSafe userId={user._id} language={language} />} />
           <Route path="/ecobot" element={<EcoBot language={language} />} />
         </Routes>
