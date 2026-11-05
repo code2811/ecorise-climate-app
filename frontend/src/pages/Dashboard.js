@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 
 function Dashboard({ userId, userName }) {
@@ -7,9 +7,9 @@ function Dashboard({ userId, userName }) {
 
   useEffect(() => {
     fetchDashboardData();
-  }, [userId]);
+  }, [userId, fetchDashboardData]);
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
       const response = await axios.get(`/api/dashboard/${userId}`);
       setStats(response.data);
@@ -17,7 +17,7 @@ function Dashboard({ userId, userName }) {
       console.error('Error fetching dashboard data:', error);
     }
     setLoading(false);
-  };
+  }, [userId]);
 
   if (loading) return <div className="page-container">Loading...</div>;
 

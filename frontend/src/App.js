@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
+import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import WasteSnap from './pages/WasteSnap';
@@ -37,20 +38,21 @@ function App() {
     localStorage.setItem('language', newLang);
   };
 
-  if (!user) {
-    return <Login onLogin={handleLogin} />;
-  }
+  // Platform App (requires login)
+  const PlatformApp = () => {
+    if (!user) {
+      return <Navigate to="/login" />;
+    }
 
-  return (
-    <Router>
+    return (
       <div className="App">
         <nav className="navbar">
           <h1>🌍 EcoRise</h1>
           <div className="nav-links">
-            <Link to="/">Dashboard</Link>
-            <Link to="/wastesnap">WasteSnap</Link>
-            <Link to="/floodsafe">FloodSafe</Link>
-            <Link to="/ecobot">EcoBot</Link>
+            <Link to="/app">Dashboard</Link>
+            <Link to="/app/wastesnap">WasteSnap</Link>
+            <Link to="/app/floodsafe">FloodSafe</Link>
+            <Link to="/app/ecobot">EcoBot</Link>
             <select value={language} onChange={handleLanguageChange} className="lang-select">
               <option value="english">English</option>
               <option value="kinyarwanda">Kinyarwanda</option>
@@ -59,12 +61,30 @@ function App() {
           </div>
         </nav>
         <Routes>
-          <Route path="/" element={<Dashboard userId={user._id} userName={user.name} />} />
-          <Route path="/wastesnap" element={<WasteSnap userId={user._id} language={language} />} />
-          <Route path="/floodsafe" element={<FloodSafe userId={user._id} language={language} />} />
-          <Route path="/ecobot" element={<EcoBot language={language} />} />
+          <Route path="/app" element={<Dashboard userId={user._id} userName={user.name} />} />
+          <Route path="/app/wastesnap" element={<WasteSnap userId={user._id} language={language} />} />
+          <Route path="/app/floodsafe" element={<FloodSafe userId={user._id} language={language} />} />
+          <Route path="/app/ecobot" element={<EcoBot language={language} />} />
         </Routes>
       </div>
+    );
+  };
+
+  return (
+    <Router>
+      <Routes>
+        {/* Public Landing Page */}
+        <Route path="/" element={<Landing />} />
+        
+        {/* Login Page */}
+        <Route path="/login" element={user ? <Navigate to="/app" /> : <Login onLogin={handleLogin} />} />
+        
+        {/* Platform App (protected) */}
+        <Route path="/app/*" element={<PlatformApp />} />
+        
+        {/* Redirect any other route to landing */}
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
     </Router>
   );
 }
