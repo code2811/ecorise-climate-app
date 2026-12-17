@@ -46,7 +46,7 @@ export default function Dashboard() {
   return (
     <div>
       <div className="page-head">
-        <h2>Muraho, {user.name.split(' ')[0]} 👋</h2>
+        <h2>Muraho, {user.name.split(' ')[0]}</h2>
         {user.role === 'agent' && <Link className="button" to="/app/farmers?new=1">+ Register farmer</Link>}
       </div>
 
