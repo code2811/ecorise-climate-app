@@ -1,496 +1,130 @@
-# 🌍 EcoRise - Climate Advisory & Sustainable Practice Platform
+# 🌱 EcoRise
 
-**Agent-assisted climate advisory and sustainable practice tracking for Rwandan smallholder farmers**
+**Agent-assisted climate advisory and sustainable practice tracking for Rwandan smallholder farmers.**
 
-[![GitHub](https://img.shields.io/badge/GitHub-Repository-blue)](https://github.com/code2811/ecorise-climate-app)
-[![React](https://img.shields.io/badge/React-18.2-blue)](https://reactjs.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-Express-green)](https://nodejs.org/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-green)](https://www.mongodb.com/)
-[![MySQL](https://img.shields.io/badge/MySQL-Database-orange)](https://www.mysql.com/)
+Most climate advisory apps assume farmers own a smartphone. EcoRise puts the tool in the hands of trained
+**field agents** that farmers already trust through their cooperatives. The agent generates forecast-based
+advice for a farmer's crop, explains it in Kinyarwanda, and then logs whether the farmer actually adopts the
+recommended practices over the following weeks.
 
-## 📋 Problem Statement
+ALU BSc Software Engineering capstone, by Frida Kayiranga.
 
-Rwandan smallholder farmers face:
-- **Climate Vulnerability:** Unpredictable weather patterns affecting crop yields
-- **Limited Access:** Lack of personalized climate advisory services
-- **Knowledge Gaps:** Insufficient training on sustainable farming practices
-- **Data Fragmentation:** No centralized system for tracking farmer progress and interventions
-- **Agent Inefficiency:** Field agents lack digital tools for efficient farmer engagement
+## What it does
 
-## 🎯 Solution
+| Feature | Details |
+|---|---|
+| **Role-based accounts** | Admin, Field Agent, Cooperative Lead. Agents see only their farmers; leads see their cooperative. |
+| **Farmer registry** | Name, phone, gender, village/cell/sector, crops, plot size. Consent is required before registration. |
+| **Climate advisory** | 7-day forecast for the farmer's sector ([Open-Meteo](https://open-meteo.com/)) + crop rules → up to 5 ranked practices, in **English and Kinyarwanda**. |
+| **Optional AI wording** | If an Anthropic API key is set, an LLM rewrites the rule output as a short message to read to the farmer. It may not add new practices or chemicals. Without a key, the rule text is used. |
+| **Practice tracking** | Each visit is logged as adopted / partly / not adopted, and marked as *verified* (seen on the farm) or farmer-reported. Full history is kept. |
+| **Pilot dashboard** | Farmers reached, advice delivered, adoption by practice, agent activity, and progress against the pilot targets (Objective 3: 70% of farmers with a practice update; Objective 4: 75% satisfaction). |
 
-EcoRise provides a dual-platform approach:
+**Pilot scope:** crops are maize, beans and Irish potatoes; the practices are mulching, rainwater harvesting,
+drainage/anti-erosion trenches, agroforestry, intercropping, planting timing, tolerant seed, compost, ridging
+and crop checks.
 
-### **1. EcoRise Platform** - Community Climate Action
-- **WasteSnap:** AI-powered waste identification for proper disposal
-- **FloodSafe:** Real-time weather alerts and flood risk assessment
-- **EcoBot:** Multilingual climate advisory chatbot (English/Kinyarwanda)
-- **Dashboard:** Environmental impact tracking and CO₂ savings calculator
+> ⚠️ The advisory rules (`backend/services/rules.js`) and Kinyarwanda texts are a first draft. They must be
+> reviewed by an agricultural extension expert and a native speaker before the pilot.
 
-### **2. EcoRise Backend** - Farmer Cooperative Management
-- **Farmer Profiles:** Digital records for 500+ smallholder farmers
-- **Agent Interface:** Mobile-friendly tools for field visits and data collection
-- **Practice Tracking:** Monitor adoption of sustainable farming techniques
-- **Weather Advisory:** Location-specific climate recommendations
-- **Reporting:** Analytics for cooperatives and government agencies
-
-## 🏗️ Architecture
+## How the advice is made
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                    Frontend (React)                          │
-│  • Dashboard • WasteSnap • FloodSafe • EcoBot • Login       │
-└────────────────┬────────────────────────────────────────────┘
-                 │ REST API
-┌────────────────▼────────────────────────────────────────────┐
-│                    Backend (Node.js/Express)                │
-│  • Auth • Analytics • AI Integration • Weather API • DB     │
-└────────────────┬────────────────────────────────────────────┘
-                 │
-    ┌────────────┼────────────┐
-    │            │            │
-┌───▼───┐  ┌────▼────┐  ┌────▼────┐
-│MongoDB│  │  MySQL  │  │  Redis  │
-│       │  │         │  │  Cache  │
-└───────┘  └─────────┘  └─────────┘
+Farmer (sector, crop)
+   │
+   ├─► Open-Meteo 7-day forecast ─► signals: heavy rain / dry spell / heat
+   │
+   └─► Rules engine (season + signals + crop) ─► ranked practices (EN + RW)
+                                                   │
+                                                   ├─► optional LLM wording (no new advice)
+                                                   └─► saved as Advisory + "recommended" practice logs
 ```
 
-## 📸 Screenshots
+The rules are plain, testable code with no machine learning. This keeps advice explainable and easy for an expert to review.
 
-*(Add screenshots here after deployment)*
-- **Login Page:** Multi-language interface (English/Kinyarwanda)
-- **Dashboard:** Real-time analytics and environmental impact
-- **WasteSnap:** AI-powered waste identification interface
-- **FloodSafe:** Weather alerts and flood risk visualization
-- **EcoBot:** Climate advisory chatbot conversation
-- **Farmer Management:** Agent interface for field operations
+## Tech stack
 
-## 📅 12-Week Development Plan
+- **Frontend:** React 18 (Create React App), React Router, Axios
+- **Backend:** Node.js, Express, Mongoose, JWT auth, bcrypt
+- **Database:** MongoDB (local or Atlas)
+- **External:** Open-Meteo (weather, no key), Anthropic API (optional)
+- **CI:** GitHub Actions runs backend tests and a production frontend build
 
-### **Weeks 1-3: Foundation & Core Features**
-- ✅ Project setup and architecture design
-- ✅ User authentication system
-- ✅ Basic dashboard with analytics
-- ✅ MongoDB database schema design
+## Project structure
 
-### **Weeks 4-6: AI & Weather Integration**
-- ✅ WasteSnap with Claude Vision API
-- ✅ FloodSafe with OpenWeatherMap API
-- ✅ EcoBot chatbot with Anthropic Claude
-- ✅ Multi-language support (English/Kinyarwanda)
+```
+backend/
+  config/catalog.js       crops, practices, sectors, roles
+  services/rules.js       advisory rules engine (pure, tested)
+  services/weather.js     Open-Meteo forecast + summary
+  services/llm.js         optional AI wording with safe fallback
+  services/stats.js       pilot metrics (pure, tested)
+  models/                 User, Farmer, Advisory, PracticeLog
+  routes/                 auth, users, catalog, farmers, advisories, practice-logs, dashboard
+  scripts/seed.js         demo data
+  tests/                  node:test unit + HTTP tests
+frontend/src/
+  pages/                  Landing, Login, Dashboard, Farmers, FarmerDetail, Users
+  AuthContext.js, api.js
+```
 
-### **Weeks 7-9: Farmer Management System**
-- ✅ MySQL database for farmer cooperatives
-- ✅ Role-based access control (Admin/Agent/Lead)
-- ✅ Farmer profile management
-- ✅ Visit tracking and practice monitoring
+## Run it locally
 
-### **Weeks 10-12: Polish & Deployment**
-- 🔄 Public landing page and demo mode
-- 🔄 Deployment to Vercel + Railway
-- 🔄 Sample data for demonstration
-- 🔄 Documentation and user guides
-- 🔄 Performance optimization
+You need **Node.js 18+** and **MongoDB** running locally, or a free MongoDB Atlas cluster.
 
-## 🚀 Current Status
-
-**✅ COMPLETED:**
-- Full-stack React/Node.js application
-- AI-powered features (WasteSnap, EcoBot)
-- Real-time weather integration
-- Farmer management backend
-- Multi-language support
-- Role-based authentication
-
-**🔄 IN PROGRESS:**
-- Public deployment
-- Demo mode with sample data
-- Comprehensive documentation
-- Performance optimization
-
-**📋 PENDING:**
-- Public showcase landing page
-- User testing with Rwandan farmers
-- Mobile app development
-- IoT sensor integration
-
-## 🎯 Target Users
-
-1. **Smallholder Farmers:** Climate advisory and practice tracking
-2. **Field Agents:** Digital tools for farmer engagement
-3. **Cooperative Leaders:** Analytics and reporting
-4. **Government Agencies:** Climate resilience monitoring
-5. **Environmental NGOs:** Impact measurement and reporting
-
-## 🌟 Why EcoRise Matters
-
-✅ **Solves Real Problems:** Addresses climate vulnerability in Rwandan agriculture
-✅ **Scalable Impact:** Designed for 500+ farmers with potential for 10,000+
-✅ **Technology Integration:** Combines AI, real-time data, and mobile accessibility
-✅ **Cultural Relevance:** Kinyarwanda language support for local adoption
-✅ **Sustainable Model:** Aligns with Rwanda's Green Growth Strategy
-✅ **Startup Potential:** Viable business model for social enterprise
-
-## 🚀 Quick Start (Local Development)
-
-### Prerequisites
-- Node.js (v18+)
-- MongoDB (local or Atlas)
-- MySQL (for farmer backend)
-- API Keys:
-  - [Anthropic Claude API](https://console.anthropic.com/)
-  - [OpenWeatherMap API](https://openweathermap.org/api)
-
-### 1. Clone and Setup
 ```bash
-git clone https://github.com/code2811/ecorise-climate-app.git
-cd ecorise-climate-app
-```
-
-### 2. Backend Setup
-```bash
+# 1. Backend
 cd backend
 npm install
-cp .env.example .env  # Add your API keys
-npm run dev
-```
+cp .env.example .env        # set MONGODB_URI and JWT_SECRET
+npm run seed                # demo data (wipes existing data!)
+npm run dev                 # http://localhost:5000
 
-### 3. Frontend Setup
-```bash
+# 2. Frontend (new terminal)
 cd frontend
 npm install
-npm start
+npm start                   # http://localhost:3000
 ```
 
-### 4. Farmer Backend (Optional)
-```bash
-cd ../ecorise  # Separate farmer management backend
-npm install
-cp .env.example .env  # Configure MySQL/Redis
-npm start
-```
+**Demo logins** (after seeding). The password is `EcoRise2027!` unless you set `SEED_PASSWORD`:
 
-## 🌐 Deployment Options
+| Role | Email |
+|---|---|
+| Admin | admin@ecorise.rw |
+| Cooperative Lead | lead@ecorise.rw |
+| Field Agents | agent1@ecorise.rw … agent5@ecorise.rw |
 
-### Option A: Vercel + Railway (Recommended)
-```bash
-# Frontend to Vercel
-vercel
+Run the tests with `cd backend && npm test`.
 
-# Backend to Railway
-railway up
-```
+## API summary
 
-### Option B: Netlify + Render
-```bash
-# Frontend to Netlify
-netlify deploy
+All routes except login and health need `Authorization: Bearer <token>`.
 
-# Backend to Render
-# Create new Web Service with Node.js
-```
+| Method | Route | Who |
+|---|---|---|
+| POST | `/api/auth/login` | everyone |
+| GET | `/api/auth/me` | signed in |
+| GET/POST/PATCH | `/api/users` | admin |
+| GET | `/api/catalog` | signed in |
+| GET/POST | `/api/farmers` | list: all roles (scoped) · create: agent, admin |
+| GET/PATCH/DELETE | `/api/farmers/:id` | scoped · delete: admin (removes all the farmer's data) |
+| GET/POST | `/api/advisories` | list: scoped · generate: agent, admin |
+| PATCH | `/api/advisories/:id/deliver` · `/feedback` | agent, admin |
+| GET/POST | `/api/practice-logs` | list: scoped · log visit: agent, admin |
+| GET | `/api/dashboard` | scoped metrics |
 
-### Option C: GitHub Pages + Heroku
-```bash
-# Frontend to GitHub Pages
-npm run build
-git add build && git commit -m "Deploy"
-git subtree push --prefix build origin gh-pages
+## Deployment
 
-# Backend to Heroku
-heroku create ecorise-backend
-git push heroku main
-```
+- **Backend:** Render or Railway. Set `MONGODB_URI` (Atlas), `JWT_SECRET`, `CORS_ORIGIN` (your frontend URL) and `NODE_ENV=production`.
+- **Frontend:** Netlify or Vercel. Set `REACT_APP_API_URL` to the backend URL (without `/api`).
 
-## 🔧 Environment Variables
+## Data & ethics
 
-### Backend (.env)
-```
-PORT=5000
-MONGODB_URI=mongodb+srv://...
-OPENWEATHER_API_KEY=your_key
-ANTHROPIC_API_KEY=your_key
-JWT_SECRET=your_secret
-```
+- Farmer consent is required (and dated) before registration.
+- Agents only see their own farmers. An admin can delete a farmer and all their records if consent is withdrawn.
+- Passwords are hashed and never returned by the API.
+- No farmer-facing app: farmers interact only through their agent.
 
-### Farmer Backend (.env)
-```
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=password
-DB_NAME=ecorise
-REDIS_HOST=localhost
-REDIS_PORT=6379
-JWT_SECRET=your_secret
-WEATHER_API_KEY=your_key
-```
+## Out of scope (future work)
 
-## 📊 Features
-
-### 🏠 Dashboard
-- Real-time analytics and environmental impact tracking
-- CO₂ savings calculator (1kg waste recycled = 2kg CO₂ saved)
-- User activity statistics and progress visualization
-- Quick access to all platform features
-
-### 📸 WasteSnap
-- AI-powered waste identification using Claude Vision API
-- Camera integration and photo upload support
-- Recycling status and proper disposal guidance
-- Scan history with MongoDB storage and analytics
-
-### 🌊 FloodSafe
-- Automatic location detection using browser geolocation
-- Real-time weather data from OpenWeatherMap API
-- Flood risk alerts based on rainfall patterns and topography
-- Alert logs and historical weather data
-
-### 🤖 EcoBot
-- Multilingual chatbot supporting English & Kinyarwanda
-- Powered by Anthropic Claude 3.5 Sonnet
-- Climate, farming, and environmental Q&A
-- Context-aware responses for East African agricultural practices
-
-### 👥 Farmer Management
-- Digital profiles for smallholder farmers
-- Field agent interface for visit tracking
-- Sustainable practice adoption monitoring
-- Weather-based advisory recommendations
-- Cooperative-level analytics and reporting
-
-### 🔐 User Authentication
-- Secure login system with JWT tokens
-- Language preference selection (English/Kinyarwanda)
-- Session persistence with localStorage
-- Role-based access control (User/Agent/Admin)
-
-## 🛠️ Tech Stack
-
-### **Frontend**
-- **React 18** - Component-based UI
-- **React Router 6** - Client-side routing
-- **Axios** - HTTP client for API calls
-- **CSS3** - Custom styling with responsive design
-- **LocalStorage** - Client-side data persistence
-
-### **Backend**
-- **Node.js** - JavaScript runtime
-- **Express.js** - Web application framework
-- **Mongoose** - MongoDB object modeling
-- **MySQL2** - MySQL database driver
-- **ioredis** - Redis client for caching
-- **JWT** - JSON Web Tokens for authentication
-- **bcryptjs** - Password hashing
-
-### **AI & APIs**
-- **Anthropic Claude** - AI chatbot and vision analysis
-- **OpenWeatherMap** - Real-time weather data
-- **Axios** - HTTP requests to external APIs
-
-### **Databases**
-- **MongoDB Atlas** - NoSQL for user data and scans
-- **MySQL** - Relational database for farmer management
-- **Redis** - In-memory cache for weather data
-
-### **DevOps**
-- **Git** - Version control
-- **Vercel** - Frontend hosting (planned)
-- **Railway** - Backend hosting (planned)
-- **Docker** - Containerization (future)
-
-### **Testing**
-- **Jest** - Unit and integration testing
-- **Supertest** - HTTP assertion testing
-
-## 🎮 Demo Mode Setup
-
-To create a public demo without requiring login:
-
-### 1. Create Demo User Route
-Add to `backend/routes/auth.js`:
-```javascript
-router.post('/demo', async (req, res) => {
-  try {
-    const demoUser = {
-      _id: 'demo_' + Date.now(),
-      name: 'Demo Farmer',
-      email: 'demo@ecorise.rw',
-      language: 'english',
-      role: 'farmer',
-      cooperative: 'Demo Cooperative',
-      joinDate: new Date()
-    };
-    
-    // Create demo data
-    const demoStats = {
-      wasteScans: 24,
-      recycledItems: 18,
-      alerts: 3,
-      chatSessions: 12,
-      co2Saved: 42,
-      memberSince: '2024-01-15'
-    };
-    
-    res.json({ 
-      user: demoUser, 
-      stats: demoStats,
-      token: 'demo_token_' + Date.now()
-    });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-});
-```
-
-### 2. Update Frontend Login
-Modify `frontend/src/pages/Login.js` to add demo button:
-```jsx
-<button 
-  type="button" 
-  onClick={() => handleDemoLogin()}
-  className="demo-btn"
->
-  Try Demo Version
-</button>
-```
-
-### 3. Add Demo Data Functions
-Create `backend/controllers/demoController.js` with sample data for all features.
-
-## 📈 Impact Metrics
-
-### Environmental Impact
-- **CO₂ Reduction:** 2kg saved per 1kg waste properly recycled
-- **Water Conservation:** Sustainable farming practices reduce water usage by 30%
-- **Soil Health:** Organic practices improve soil quality over 12 months
-- **Biodiversity:** Agroforestry integration increases local biodiversity
-
-### Farmer Benefits
-- **Yield Increase:** Climate-smart practices improve yields by 15-25%
-- **Income Growth:** Diversified crops increase farmer income by 20-40%
-- **Risk Reduction:** Weather alerts reduce crop loss by 30%
-- **Knowledge Access:** 24/7 advisory through EcoBot chatbot
-
-### Operational Metrics
-- **Agent Efficiency:** Digital tools reduce administrative time by 50%
-- **Data Accuracy:** Digital records improve data accuracy by 80%
-- **Scalability:** Platform designed for 10,000+ farmers
-- **Cost Savings:** Reduced paper-based reporting saves $5/farmer/year
-
-## 🤝 Contributing
-
-We welcome contributions! Here's how:
-
-1. **Fork the repository**
-2. **Create a feature branch**
-3. **Make your changes**
-4. **Submit a pull request**
-
-### Priority Areas for Contribution
-- Mobile app development (React Native)
-- IoT sensor integration for soil/weather monitoring
-- Kinyarwanda language expansion
-- Additional AI features for crop disease detection
-- Data visualization improvements
-
-## 📚 Resources
-
-### Research & Inspiration
-- [Rwanda Green Growth Strategy](https://www.greengrowth.rw/)
-- [FAO Climate-Smart Agriculture](https://www.fao.org/climate-smart-agriculture)
-- [East African Climate Patterns](https://www.icpac.net/)
-
-### Technical Documentation
-- [React Documentation](https://reactjs.org/docs)
-- [Express.js Guide](https://expressjs.com/)
-- [MongoDB Atlas](https://www.mongodb.com/atlas)
-- [Anthropic Claude API](https://docs.anthropic.com/)
-
-### Related Projects
-- [Digital Green](https://www.digitalgreen.org/)
-- [Farm.ink](https://farm.ink/)
-- [Hello Tractor](https://hellotractor.com/)
-
-## 📄 License
-
-MIT License - see [LICENSE](LICENSE) file for details
-
-## 🙏 Acknowledgments
-
-- **Rwandan Agriculture Board** for domain expertise
-- **Anthropic** for AI API access
-- **OpenWeatherMap** for weather data
-- **ALX Africa** for project support and mentorship
-- **Smallholder Farmers** of Rwanda for inspiration and testing
-
-## 📞 Contact & Support
-
-- **GitHub Issues:** [Report bugs or request features](https://github.com/code2811/ecorise-climate-app/issues)
-- **Email:** code2811@github.com
-- **Project Lead:** Jules I. (ALX Software Engineering Student)
-
----
-
-**🌱 Growing sustainable futures, one farmer at a time.**
-
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/login` - User login/registration
-
-### Dashboard
-- `GET /api/dashboard/:userId` - Get user statistics
-
-### WasteSnap
-- `POST /api/wastesnap/analyze` - Analyze waste image
-- `GET /api/wastesnap/history/:userId` - Get scan history
-
-### FloodSafe
-- `POST /api/floodsafe/alerts` - Get weather alerts
-- `GET /api/floodsafe/logs/:userId` - Get alert logs
-
-### EcoBot
-- `POST /api/ecobot/chat` - Send chat message
-
-## Database Models
-
-- **User**: User authentication, profile, and language preferences
-- **ScanHistory**: WasteSnap scan records with AI analysis results
-- **AlertLog**: FloodSafe weather alert history and logs
-
-## Project Structure
-
-```
-ecoriseplatform/
-├── backend/
-│   ├── controllers/      # Business logic
-│   ├── models/          # MongoDB schemas
-│   ├── routes/          # API endpoints
-│   └── server.js        # Express server
-├── frontend/
-│   ├── src/
-│   │   ├── pages/       # React components
-│   │   ├── App.js       # Main app component
-│   │   └── App.css      # Styling
-│   └── public/
-└── README.md
-```
-
-## Why This Project Stands Out
-
-✅ Solves real problems in East Africa (waste management, flood alerts, climate education)
-✅ Multiple user types (individuals, farmers, communities)
-✅ Combines IoT-ready architecture + AI + real-time data
-✅ Aligns with Rwanda's green growth strategy
-✅ Scalable to become a real startup
-✅ Full-stack demonstration with modern tech stack
-
-## Getting API Keys
-
-1. **Anthropic Claude**: https://console.anthropic.com/
-2. **OpenWeatherMap**: https://openweathermap.org/api
-
-## License
-
-MIT
+Offline mode, voice/USSD access, direct farmer app, IoT sensors, market/finance integration, and full-season adoption tracking.

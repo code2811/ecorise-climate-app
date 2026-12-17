@@ -1,76 +1,116 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import api, { errorText } from '../api';
+import { useAuth } from '../AuthContext';
 
-function Dashboard({ userId, userName }) {
-  const [stats, setStats] = useState(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetchDashboardData();
-  }, [userId, fetchDashboardData]);
-
-  const fetchDashboardData = useCallback(async () => {
-    try {
-      const response = await axios.get(`/api/dashboard/${userId}`);
-      setStats(response.data);
-    } catch (error) {
-      console.error('Error fetching dashboard data:', error);
-    }
-    setLoading(false);
-  }, [userId]);
-
-  if (loading) return <div className="page-container">Loading...</div>;
-
+function Stat({ label, value, sub }) {
   return (
-    <div className="page-container">
-      <h2>🌾 Welcome, {userName}!</h2>
-      <p>Your Climate Action Dashboard</p>
-
-      <div className="stats-grid">
-        <div className="stat-card">
-          <h3>📸 Waste Scans</h3>
-          <p className="stat-number">{stats?.wasteScans || 0}</p>
-          <small>Total items analyzed</small>
-        </div>
-
-        <div className="stat-card">
-          <h3>♻️ Recycled</h3>
-          <p className="stat-number">{stats?.recycledItems || 0}</p>
-          <small>Items properly recycled</small>
-        </div>
-
-        <div className="stat-card">
-          <h3>🌊 Weather Alerts</h3>
-          <p className="stat-number">{stats?.alerts || 0}</p>
-          <small>Flood warnings received</small>
-        </div>
-
-        <div className="stat-card">
-          <h3>💬 EcoBot Chats</h3>
-          <p className="stat-number">{stats?.chatSessions || 0}</p>
-          <small>Questions answered</small>
-        </div>
-      </div>
-
-      <div className="impact-section">
-        <h3>🌍 Your Environmental Impact</h3>
-        <div className="impact-card">
-          <p><strong>CO₂ Saved:</strong> {stats?.co2Saved || 0} kg</p>
-          <p><strong>Trees Equivalent:</strong> {Math.round((stats?.co2Saved || 0) / 21)} trees</p>
-          <p><strong>Member Since:</strong> {new Date(stats?.memberSince).toLocaleDateString()}</p>
-        </div>
-      </div>
-
-      <div className="quick-actions">
-        <h3>Quick Actions</h3>
-        <div className="action-buttons">
-          <a href="/" className="action-btn">📸 Scan Waste</a>
-          <a href="/floodsafe" className="action-btn">🌊 Check Weather</a>
-          <a href="/ecobot" className="action-btn">💬 Ask EcoBot</a>
-        </div>
-      </div>
+    <div className="card stat">
+      <div className="stat-value">{value}</div>
+      <div className="stat-label">{label}</div>
+      {sub && <div className="muted small">{sub}</div>}
     </div>
   );
 }
 
-export default Dashboard;
+function Target({ title, value, target, detail }) {
+  const met = value !== null && value >= target;
+  return (
+    <div className="card">
+      <h3>{title}</h3>
+      <div className="target-row">
+        <span className="big">{value === null ? '—' : `${value}%`}</span>
+        <span className={`pill ${met ? 'ok' : 'warn'}`}>Target {target}%</span>
+      </div>
+      <div className="bar"><div style={{ width: `${Math.min(value || 0, 100)}%` }} /></div>
+      <p className="muted small">{detail}</p>
+    </div>
+  );
+}
+
+export default function Dashboard() {
+  const { user, catalog } = useAuth();
+  const [stats, setStats] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api.get('/dashboard').then((r) => setStats(r.data)).catch((e) => setError(errorText(e)));
+  }, []);
+
+  if (error) return <div className="alert error">{error}</div>;
+  if (!stats) return <div className="center-msg">Loading…</div>;
+
+  const { totals, objective3, objective4, practices, byAgent } = stats;
+  const practiceName = (p) => catalog?.practices[p]?.en || p;
+
+  return (
+    <div>
+      <div className="page-head">
+        <h2>Muraho, {user.name.split(' ')[0]} 👋</h2>
+        {user.role === 'agent' && <Link className="button" to="/app/farmers?new=1">+ Register farmer</Link>}
+      </div>
+
+      <div className="grid stats">
+        <Stat label="Farmers registered" value={totals.farmers} sub={`${totals.femaleFarmers} women`} />
+        <Stat label="Advisories generated" value={totals.advisories} sub={`${totals.advisoriesDelivered} delivered`} />
+        <Stat label="Practice updates logged" value={totals.practiceUpdates} />
+        {user.role !== 'agent' && <Stat label="Field agents" value={totals.agents} />}
+      </div>
+
+      <div className="grid two">
+        <Target
+          title="Farmers with a practice update"
+          value={objective3.percent}
+          target={objective3.target}
+          detail={`${objective3.farmersWithUpdate} of ${totals.farmers} farmers have at least one logged update (Objective 3).`}
+        />
+        <Target
+          title="Farmer satisfaction"
+          value={objective4.satisfactionPercent}
+          target={objective4.target}
+          detail={objective4.responses
+            ? `Average rating ${objective4.averageRating}/5 from ${objective4.responses} farmers (Objective 4).`
+            : 'No ratings yet. Record ratings on each advisory.'}
+        />
+      </div>
+
+      <div className="card">
+        <h3>Adoption by practice</h3>
+        {practices.length === 0 ? <p className="muted">No practices tracked yet.</p> : (
+          <table>
+            <thead>
+              <tr><th>Practice</th><th>Farmers</th><th>Adopted</th><th>Partly</th><th>Not</th><th>Pending</th><th>Verified</th><th>Adoption</th></tr>
+            </thead>
+            <tbody>
+              {practices.map((p) => (
+                <tr key={p.practice}>
+                  <td>{practiceName(p.practice)}</td>
+                  <td>{p.total}</td><td>{p.adopted}</td><td>{p.partially_adopted}</td>
+                  <td>{p.not_adopted}</td><td>{p.recommended}</td><td>{p.verified}</td>
+                  <td>
+                    <div className="bar inline"><div style={{ width: `${p.adoptionRate}%` }} /></div> {p.adoptionRate}%
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        <p className="muted small">Adoption = adopted or partly adopted, using each farmer's latest status. Verified = seen by the agent on the farm.</p>
+      </div>
+
+      {user.role !== 'agent' && (
+        <div className="card">
+          <h3>Agent activity</h3>
+          <table>
+            <thead><tr><th>Agent</th><th>Farmers</th><th>Advisories</th><th>Practice updates</th></tr></thead>
+            <tbody>
+              {byAgent.map((a) => (
+                <tr key={a.agentId}><td>{a.name}</td><td>{a.farmers}</td><td>{a.advisories}</td><td>{a.practiceUpdates}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,76 +1,42 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../AuthContext';
+import { errorText } from '../api';
 
-function Login({ onLogin }) {
+export default function Login() {
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
-  const [name, setName] = useState('');
-  const [language, setLanguage] = useState('english');
-  const [loading, setLoading] = useState(false);
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const handleLogin = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    if (!email || !name) return;
-
-    setLoading(true);
+    setBusy(true);
+    setError('');
     try {
-      const response = await axios.post('/api/auth/login', {
-        email,
-        name,
-        language
-      });
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-      localStorage.setItem('language', language);
-      onLogin(response.data.user, language);
-    } catch (error) {
-      alert('Login failed: ' + error.message);
+      await login(email, password);
+    } catch (err) {
+      setError(errorText(err));
+      setBusy(false);
     }
-    setLoading(false);
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <h1>🌍 EcoRise</h1>
-        <p>Climate Action Platform for East Africa</p>
-        
-        <form onSubmit={handleLogin}>
-          <div className="form-group">
-            <label>Name</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Enter your name"
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Language / Ururimi</label>
-            <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-              <option value="english">English</option>
-              <option value="kinyarwanda">Kinyarwanda</option>
-            </select>
-          </div>
-
-          <button type="submit" disabled={loading}>
-            {loading ? 'Loading...' : 'Get Started'}
-          </button>
-        </form>
-      </div>
+    <div className="login-page">
+      <form className="card login-card" onSubmit={submit}>
+        <h1>🌱 EcoRise</h1>
+        <p className="muted">Climate advisory for field agents and cooperatives</p>
+        {error && <div className="alert error">{error}</div>}
+        <label>Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
+        </label>
+        <label>Password
+          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        </label>
+        <button type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <p className="muted small">Accounts are created by the EcoRise admin. <Link to="/">Back to home</Link></p>
+      </form>
     </div>
   );
 }
-
-export default Login;

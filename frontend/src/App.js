@@ -1,92 +1,63 @@
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, NavLink, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth, ROLE_LABELS } from './AuthContext';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
-import WasteSnap from './pages/WasteSnap';
-import FloodSafe from './pages/FloodSafe';
-import EcoBot from './pages/EcoBot';
+import Farmers from './pages/Farmers';
+import FarmerDetail from './pages/FarmerDetail';
+import Users from './pages/Users';
 import './App.css';
 
-function App() {
-  const [user, setUser] = useState(null);
-  const [language, setLanguage] = useState('english');
-
-  useEffect(() => {
-    const savedUser = localStorage.getItem('user');
-    const savedLanguage = localStorage.getItem('language');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
-      setLanguage(savedLanguage || 'english');
-    }
-  }, []);
-
-  const handleLogin = (userData, lang) => {
-    setUser(userData);
-    setLanguage(lang);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem('user');
-    localStorage.removeItem('language');
-    setUser(null);
-  };
-
-  const handleLanguageChange = (e) => {
-    const newLang = e.target.value;
-    setLanguage(newLang);
-    localStorage.setItem('language', newLang);
-  };
-
-  // Platform App (requires login)
-  const PlatformApp = () => {
-    if (!user) {
-      return <Navigate to="/login" />;
-    }
-
-    return (
-      <div className="App">
-        <nav className="navbar">
-          <h1>🌍 EcoRise</h1>
-          <div className="nav-links">
-            <Link to="/app">Dashboard</Link>
-            <Link to="/app/wastesnap">WasteSnap</Link>
-            <Link to="/app/floodsafe">FloodSafe</Link>
-            <Link to="/app/ecobot">EcoBot</Link>
-            <select value={language} onChange={handleLanguageChange} className="lang-select">
-              <option value="english">English</option>
-              <option value="kinyarwanda">Kinyarwanda</option>
-            </select>
-            <button onClick={handleLogout} className="logout-btn">Logout</button>
-          </div>
-        </nav>
-        <Routes>
-          <Route path="/app" element={<Dashboard userId={user._id} userName={user.name} />} />
-          <Route path="/app/wastesnap" element={<WasteSnap userId={user._id} language={language} />} />
-          <Route path="/app/floodsafe" element={<FloodSafe userId={user._id} language={language} />} />
-          <Route path="/app/ecobot" element={<EcoBot language={language} />} />
-        </Routes>
-      </div>
-    );
-  };
+function Shell() {
+  const { user, loading, logout } = useAuth();
+  if (loading) return <div className="center-msg">Loading…</div>;
+  if (!user) return <Navigate to="/login" replace />;
 
   return (
-    <Router>
-      <Routes>
-        {/* Public Landing Page */}
-        <Route path="/" element={<Landing />} />
-        
-        {/* Login Page */}
-        <Route path="/login" element={user ? <Navigate to="/app" /> : <Login onLogin={handleLogin} />} />
-        
-        {/* Platform App (protected) */}
-        <Route path="/app/*" element={<PlatformApp />} />
-        
-        {/* Redirect any other route to landing */}
-        <Route path="*" element={<Navigate to="/" />} />
-      </Routes>
-    </Router>
+    <div className="shell">
+      <nav className="topbar">
+        <span className="brand">🌱 EcoRise</span>
+        <div className="nav-links">
+          <NavLink to="/app" end>Dashboard</NavLink>
+          <NavLink to="/app/farmers">Farmers</NavLink>
+          {user.role === 'admin' && <NavLink to="/app/users">Users</NavLink>}
+        </div>
+        <div className="nav-user">
+          <span>{user.name} · {ROLE_LABELS[user.role]}</span>
+          <button className="btn-link" onClick={logout}>Log out</button>
+        </div>
+      </nav>
+      <main className="content">
+        <Routes>
+          <Route index element={<Dashboard />} />
+          <Route path="farmers" element={<Farmers />} />
+          <Route path="farmers/:id" element={<FarmerDetail />} />
+          {user.role === 'admin' && <Route path="users" element={<Users />} />}
+          <Route path="*" element={<Navigate to="/app" replace />} />
+        </Routes>
+      </main>
+    </div>
   );
 }
 
-export default App;
+function LoginRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return <div className="center-msg">Loading…</div>;
+  return user ? <Navigate to="/app" replace /> : <Login />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/login" element={<LoginRoute />} />
+          <Route path="/app/*" element={<Shell />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
+  );
+}
