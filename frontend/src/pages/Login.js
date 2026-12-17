@@ -9,16 +9,21 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
     setBusy(true);
     setError('');
+    const timer = setTimeout(() => setSlow(true), 5000);
     try {
       await login(email, password);
     } catch (err) {
       setError(errorText(err));
       setBusy(false);
+    } finally {
+      clearTimeout(timer);
+      setSlow(false);
     }
   };
 
@@ -28,6 +33,7 @@ export default function Login() {
         <h1>🌱 EcoRise</h1>
         <p className="muted">Climate advisory for field agents and cooperatives</p>
         {error && <div className="alert error">{error}</div>}
+        {slow && <div className="alert info">The server is waking up. This can take up to a minute…</div>}
         <label>Email
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoFocus />
         </label>

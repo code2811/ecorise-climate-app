@@ -115,8 +115,8 @@ All routes except login and health need `Authorization: Bearer <token>`.
 
 ## Deployment
 
-- **Backend:** Render or Railway. Set `MONGODB_URI` (Atlas), `JWT_SECRET`, `CORS_ORIGIN` (your frontend URL) and `NODE_ENV=production`.
-- **Frontend:** Netlify or Vercel. Set `REACT_APP_API_URL` to the backend URL (without `/api`).
+Free setup: MongoDB Atlas + Render (backend, `render.yaml` included) + Vercel (frontend).
+Step-by-step guide: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Presentation walkthrough: [docs/DEMO_SCRIPT.md](docs/DEMO_SCRIPT.md).
 
 ## Data & ethics
 
