@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import api, { errorText } from '../api';
 import { useAuth, STATUS_LABELS } from '../AuthContext';
 
-const SIGNAL_LABELS = { heavy_rain: '🌧️ Heavy rain', dry_spell: '☀️ Dry spell', heat: '🌡️ Heat' };
+const SIGNAL_LABELS = { heavy_rain: 'Heavy rain', dry_spell: 'Dry spell', heat: 'Heat' };
 const today = () => new Date().toISOString().slice(0, 10);
 const fmtDate = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -64,7 +64,7 @@ function AdvisoryCard({ advisory, canEdit, onChange }) {
       {error && <div className="alert error">{error}</div>}
       <div className="advisory-foot">
         {advisory.deliveredAt
-          ? <span className="pill ok">✓ Delivered {fmtDate(advisory.deliveredAt)}</span>
+          ? <span className="pill ok">Delivered {fmtDate(advisory.deliveredAt)}</span>
           : canEdit && <button onClick={() => act('deliver')}>Mark as delivered to farmer</button>}
         {(advisory.deliveredAt || advisory.feedbackRating) && (
           <span className="rating">
@@ -128,7 +128,7 @@ function PracticeTracker({ farmerId, logs, canEdit, onLogged, suggested }) {
                 <td>{catalog.practices[l.practice]?.en}</td>
                 <td><span className={`pill status-${l.status}`}>{STATUS_LABELS[l.status]}</span></td>
                 <td>{fmtDate(l.visitDate)}</td>
-                <td>{l.status === 'recommended' ? '—' : l.verified ? '✓ Yes' : 'Farmer reported'}</td>
+                <td>{l.status === 'recommended' ? '—' : l.verified ? 'Yes' : 'Farmer reported'}</td>
               </tr>
             ))}
           </tbody>
@@ -233,7 +233,7 @@ export default function FarmerDetail() {
         <div><span className="muted">Crops</span>{farmer.crops.map((c) => catalog.crops[c]?.en).join(', ')}</div>
         <div><span className="muted">Plot</span>{farmer.plotSizeHa != null ? `${farmer.plotSizeHa} ha` : '—'}</div>
         <div><span className="muted">Field agent</span>{farmer.agent?.name}</div>
-        <div><span className="muted">Consent</span>{farmer.consentGiven ? `✓ ${fmtDate(farmer.consentDate)}` : 'No'}</div>
+        <div><span className="muted">Consent</span>{farmer.consentGiven ? `Yes, ${fmtDate(farmer.consentDate)}` : 'No'}</div>
       </div>
 
       {canEdit && (

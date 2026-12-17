@@ -1,4 +1,4 @@
-# 🌱 EcoRise
+# EcoRise
 
 **Agent-assisted climate advisory and sustainable practice tracking for Rwandan smallholder farmers.**
 
@@ -24,7 +24,7 @@ ALU BSc Software Engineering capstone, by Frida Kayiranga.
 drainage/anti-erosion trenches, agroforestry, intercropping, planting timing, tolerant seed, compost, ridging
 and crop checks.
 
-> ⚠️ The advisory rules (`backend/services/rules.js`) and Kinyarwanda texts are a first draft. They must be
+> **Note:** The advisory rules (`backend/services/rules.js`) and Kinyarwanda texts are a first draft. They must be
 > reviewed by an agricultural extension expert and a native speaker before the pilot.
 
 ## How the advice is made

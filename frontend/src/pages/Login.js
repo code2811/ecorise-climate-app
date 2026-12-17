@@ -30,7 +30,7 @@ export default function Login() {
   return (
     <div className="login-page">
       <form className="card login-card" onSubmit={submit}>
-        <h1>🌱 EcoRise</h1>
+        <h1>EcoRise</h1>
         <p className="muted">Climate advisory for field agents and cooperatives</p>
         {error && <div className="alert error">{error}</div>}
         {slow && <div className="alert info">The server is waking up. This can take up to a minute…</div>}

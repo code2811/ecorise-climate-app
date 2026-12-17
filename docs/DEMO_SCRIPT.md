@@ -18,7 +18,7 @@ account in separate browser windows (or private windows) so you can switch quick
    - The forecast numbers are **live for the sector** (Open-Meteo).
    - The weather signals (heavy rain / dry spell / heat) drive the ranked practices.
    - Toggle **Kinyarwanda / English**: the agent reads it to the farmer in Kinyarwanda.
-4. **Mark as delivered**, then record the farmer's **rating** (★).
+4. **Mark as delivered**, then record the farmer's **rating** (1 to 5).
 5. **Log a farm visit:** choose a practice, select *Adopted*, tick **"I saw this on the farm myself"**.
    "This is the difference: adoption is **verified by the agent**, not self-reported."
 

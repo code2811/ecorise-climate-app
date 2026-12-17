@@ -8,7 +8,7 @@ function Landing() {
       {/* Hero Section */}
       <header className="hero-section">
         <div className="hero-content">
-          <h1 className="hero-title">🌍 EcoRise</h1>
+          <h1 className="hero-title">EcoRise</h1>
           <h2 className="hero-subtitle">Climate Advisory for Rwandan Smallholder Farmers</h2>
           <p className="hero-description">
             A digital platform connecting field agents with farmers to provide personalized 
@@ -40,22 +40,18 @@ function Landing() {
         </p>
         <div className="problem-cards">
           <div className="problem-card">
-            <div className="problem-icon">🌦️</div>
             <h3>Unpredictable Weather</h3>
             <p>Changing rainfall patterns and extreme weather events disrupt planting seasons and reduce crop yields</p>
           </div>
           <div className="problem-card">
-            <div className="problem-icon">📊</div>
             <h3>Limited Advisory Access</h3>
             <p>Farmers lack timely, personalized climate advice tailored to their specific crops and locations</p>
           </div>
           <div className="problem-card">
-            <div className="problem-icon">👨🌾</div>
             <h3>Practice Adoption Gaps</h3>
             <p>Low adoption rates of climate-smart practices due to knowledge barriers and tracking challenges</p>
           </div>
           <div className="problem-card">
-            <div className="problem-icon">⏱️</div>
             <h3>Inefficient Monitoring</h3>
             <p>Field agents use paper-based systems, making it difficult to track farmer progress at scale</p>
           </div>
@@ -101,37 +97,31 @@ function Landing() {
         </p>
         <div className="features-grid">
           <div className="feature-card">
-            <div className="feature-icon">🌱</div>
             <h3>Crop Climate Advisory</h3>
             <p>Advice for maize, beans and Irish potatoes based on the 7-day forecast, in English and Kinyarwanda</p>
             <div className="feature-status status-built">Built & Working</div>
           </div>
           <div className="feature-card">
-            <div className="feature-icon">🌦️</div>
             <h3>Sector Weather Forecasts</h3>
             <p>Rainfall, dry-spell and heat signals for each pilot sector</p>
             <div className="feature-status status-built">Built & Working</div>
           </div>
           <div className="feature-card">
-            <div className="feature-icon">📈</div>
             <h3>Pilot Dashboard</h3>
             <p>Adoption rates, agent activity and farmer satisfaction against the pilot targets</p>
             <div className="feature-status status-built">Built & Working</div>
           </div>
           <div className="feature-card">
-            <div className="feature-icon">📊</div>
             <h3>Practice Tracking</h3>
             <p>Digital monitoring of sustainable farming practice adoption</p>
             <div className="feature-status status-built">Built & Working</div>
           </div>
           <div className="feature-card">
-            <div className="feature-icon">👨🌾</div>
             <h3>Farmer Profiles</h3>
             <p>Digital records for farmers including crops, location, and history</p>
             <div className="feature-status status-built">Built & Working</div>
           </div>
           <div className="feature-card">
-            <div className="feature-icon">📱</div>
             <h3>Agent Interface</h3>
             <p>Mobile-friendly tools for field agents to record visits and data</p>
             <div className="feature-status status-built">Built & Working</div>
@@ -250,7 +240,7 @@ function Landing() {
       <footer className="landing-footer">
         <div className="footer-content">
           <div className="footer-brand">
-            <h3>🌍 EcoRise</h3>
+            <h3>EcoRise</h3>
             <p>Climate Advisory Platform for Rwandan Smallholder Farmers</p>
           </div>
           <div className="footer-links">
