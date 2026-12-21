@@ -229,8 +229,8 @@ function Landing() {
             <a href="mailto:f.kayiranga@alustudent.com">f.kayiranga@alustudent.com</a>
           </div>
           <p className="contact-note">
-            ALX Software Engineering Student | Project Developer<br />
-            This project is developed as part of the ALX Africa Software Engineering program, 
+            BSc Software Engineering Student, African Leadership University (ALU) | Project Developer<br />
+            This project is developed as the capstone of the ALU Software Engineering program,
             with the goal of addressing climate resilience in Rwandan agriculture through technology.
           </p>
         </div>
@@ -251,7 +251,7 @@ function Landing() {
           </div>
         </div>
         <div className="footer-bottom">
-          <p>© 2024 EcoRise | ALX Software Engineering Capstone Project | Built for climate resilience in Rwandan agriculture</p>
+          <p>© 2026 EcoRise | ALU Software Engineering Capstone Project | Built for climate resilience in Rwandan agriculture</p>
         </div>
       </footer>
     </div>
