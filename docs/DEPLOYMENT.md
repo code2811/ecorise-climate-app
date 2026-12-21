@@ -48,7 +48,7 @@ This **wipes** the database and creates the demo accounts. Don't run it again on
 
 1. Sign up at https://vercel.com with GitHub → **Add New → Project** → choose the repo.
 2. **Root Directory:** `frontend`. Framework: Create React App, which is detected automatically.
-3. **Environment Variables:** `REACT_APP_API_URL` = `https://YOUR-BACKEND.onrender.com` (without `/api`, and without a `/` at the end).
+3. No environment variables are needed: `frontend/vercel.json` forwards `/api` requests to the Render backend. If your backend URL is different, update it in that file.
 4. Deploy, then copy your site URL.
 
 ## 5. Connect them
