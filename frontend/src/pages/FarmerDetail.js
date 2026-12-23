@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import api, { errorText } from '../api';
 import { useAuth, STATUS_LABELS } from '../AuthContext';
 
+const PRIORITY_LABELS = { high: 'Do first', medium: 'This season', low: 'Long term' };
 const SIGNAL_LABELS = { heavy_rain: 'Heavy rain', dry_spell: 'Dry spell', heat: 'Heat' };
 const today = () => new Date().toISOString().slice(0, 10);
 const fmtDate = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -47,7 +48,7 @@ function AdvisoryCard({ advisory, canEdit, onChange }) {
       <ol className="recs">
         {advisory.recommendations.map((r) => (
           <li key={r.practice}>
-            <span className={`pill ${r.priority}`}>{r.priority}</span>{' '}
+            <span className={`pill ${r.priority}`}>{PRIORITY_LABELS[r.priority]}</span>{' '}
             <strong>{catalog.practices[r.practice]?.[lang] || r.practice}</strong>
             <div>{lang === 'rw' ? r.action_rw : r.action_en}</div>
             {lang === 'en' && <div className="muted small">Why: {r.reason}</div>}
