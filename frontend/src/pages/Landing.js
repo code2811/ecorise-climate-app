@@ -8,7 +8,7 @@ function Landing() {
       {/* Hero Section */}
       <header className="hero-section">
         <div className="hero-content">
-          <h1 className="hero-title">EcoRise</h1>
+          <h1 className="hero-title"><img src="/logo.png" alt="EcoRise" className="hero-logo" /></h1>
           <h2 className="hero-subtitle">Climate Advisory for Rwandan Smallholder Farmers</h2>
           <p className="hero-description">
             A digital platform connecting field agents with farmers to provide personalized 

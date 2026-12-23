@@ -20,7 +20,8 @@ body { background: var(--bg); color: var(--text); }
   display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap;
   background: var(--green-dark); color: #fff; padding: 0.75rem 1.5rem;
 }
-.brand { font-weight: 700; font-size: 1.2rem; }
+.brand { font-weight: 700; font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem; }
+.brand-mark { width: 36px; height: 36px; background: #fff; border-radius: 8px; padding: 2px; object-fit: contain; }
 .nav-links { display: flex; gap: 1rem; flex: 1; }
 .nav-links a { color: #c8e6c9; text-decoration: none; font-weight: 600; padding: 0.25rem 0; }
 .nav-links a.active { color: #fff; border-bottom: 2px solid #fff; }
@@ -120,7 +121,9 @@ summary { cursor: pointer; color: var(--green-dark); font-weight: 600; }
 .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1b5e20, #558b2f); padding: 1rem; }
 .login-card { width: 100%; max-width: 380px; }
 .login-card h1 { color: var(--green-dark); }
-.login-card > p { margin-bottom: 1rem; }
+.login-logo { margin: 0 0 0.25rem; text-align: center; }
+.login-logo img { width: 100%; max-width: 260px; height: auto; }
+.login-card > p { margin-bottom: 1rem; text-align: center; }
 .login-card button { width: 100%; margin: 0.5rem 0 1rem; }
 
 @media (max-width: 640px) {

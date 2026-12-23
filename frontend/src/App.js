@@ -17,7 +17,7 @@ function Shell() {
   return (
     <div className="shell">
       <nav className="topbar">
-        <span className="brand">EcoRise</span>
+        <span className="brand"><img src="/logo-mark.png" alt="" className="brand-mark" />EcoRise</span>
         <div className="nav-links">
           <NavLink to="/app" end>Dashboard</NavLink>
           <NavLink to="/app/farmers">Farmers</NavLink>
