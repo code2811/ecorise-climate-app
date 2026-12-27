@@ -65,7 +65,7 @@ function AdvisoryCard({ advisory, canEdit, onChange }) {
       {error && <div className="alert error">{error}</div>}
       <div className="advisory-foot">
         {advisory.deliveredAt
-          ? <span className="pill ok">Delivered {fmtDate(advisory.deliveredAt)}</span>
+          ? <span className="pill ok">{advisory.channel === 'sms' ? 'Sent by SMS' : 'Delivered'} {fmtDate(advisory.deliveredAt)}</span>
           : canEdit && <button onClick={() => act('deliver')}>Mark as delivered to farmer</button>}
         {(advisory.deliveredAt || advisory.feedbackRating) && (
           <span className="rating">
@@ -122,14 +122,14 @@ function PracticeTracker({ farmerId, logs, canEdit, onLogged, suggested }) {
       <h3>Practice tracking</h3>
       {current.length === 0 ? <p className="muted">No practices tracked yet. Generate advice to start.</p> : (
         <table>
-          <thead><tr><th>Practice</th><th>Current status</th><th>Last visit</th><th>Seen on farm</th></tr></thead>
+          <thead><tr><th>Practice</th><th>Current status</th><th>Last update</th><th>How we know</th></tr></thead>
           <tbody>
             {current.map((l) => (
               <tr key={l.practice}>
                 <td>{catalog.practices[l.practice]?.en}</td>
                 <td><span className={`pill status-${l.status}`}>{STATUS_LABELS[l.status]}</span></td>
                 <td>{fmtDate(l.visitDate)}</td>
-                <td>{l.status === 'recommended' ? '—' : l.verified ? 'Yes' : 'Farmer reported'}</td>
+                <td>{l.status === 'recommended' ? 'Waiting for reply' : l.verified ? 'Seen on the farm' : l.source === 'sms' ? 'Farmer replied by SMS' : 'Farmer reported'}</td>
               </tr>
             ))}
           </tbody>
@@ -138,7 +138,7 @@ function PracticeTracker({ farmerId, logs, canEdit, onLogged, suggested }) {
 
       {canEdit && (
         <form className="log-form" onSubmit={submit}>
-          <h4>Log a farm visit</h4>
+          <h4>Record an update</h4>
           {error && <div className="alert error">{error}</div>}
           <div className="form-grid">
             <label>Practice
@@ -147,16 +147,16 @@ function PracticeTracker({ farmerId, logs, canEdit, onLogged, suggested }) {
                 {practiceOptions.map((p) => <option key={p} value={p}>{catalog.practices[p].en}</option>)}
               </select>
             </label>
-            <label>What did you find?
+            <label>Status
               <select value={form.status} onChange={set('status')}>
                 {['adopted', 'partially_adopted', 'not_adopted'].map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
               </select>
             </label>
-            <label>Visit date<input type="date" value={form.visitDate} max={today()} onChange={set('visitDate')} required /></label>
+            <label>Date<input type="date" value={form.visitDate} max={today()} onChange={set('visitDate')} required /></label>
           </div>
-          <label className="check"><input type="checkbox" checked={form.verified} onChange={set('verified')} /> I saw this on the farm myself</label>
+          <label className="check"><input type="checkbox" checked={form.verified} onChange={set('verified')} /> Seen on the farm (not only reported)</label>
           <label>Notes<input value={form.notes} onChange={set('notes')} placeholder="e.g. mulched half the plot" /></label>
-          <button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save visit'}</button>
+          <button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save update'}</button>
         </form>
       )}
 
@@ -186,10 +186,17 @@ export default function FarmerDetail() {
   const [crop, setCrop] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const canEdit = user.role === 'agent' || user.role === 'admin';
+  const canEdit = ['agent', 'admin', 'coop_lead'].includes(user.role);
+  const [sms, setSms] = useState([]);
+  const [sendSms, setSendSms] = useState(true);
 
   const loadLogs = useCallback(
     () => api.get('/practice-logs', { params: { farmerId: id } }).then((r) => setLogs(r.data)),
+    [id]
+  );
+
+  const loadSms = useCallback(
+    () => api.get('/sms/messages', { params: { farmerId: id } }).then((r) => setSms(r.data)).catch(() => setSms([])),
     [id]
   );
 
@@ -198,20 +205,21 @@ export default function FarmerDetail() {
       api.get(`/farmers/${id}`),
       api.get('/advisories', { params: { farmerId: id } }),
       loadLogs(),
+      loadSms(),
     ]).then(([f, a]) => {
       setFarmer(f.data);
       setCrop(f.data.crops[0]);
       setAdvisories(a.data);
     }).catch((e) => setError(errorText(e)));
-  }, [id, loadLogs]);
+  }, [id, loadLogs, loadSms]);
 
   const generate = async () => {
     setBusy(true);
     setError('');
     try {
-      const { data } = await api.post('/advisories', { farmerId: id, crop });
+      const { data } = await api.post('/advisories', { farmerId: id, crop, sendSms: canSms && sendSms });
       setAdvisories([data, ...advisories]);
-      await loadLogs();
+      await Promise.all([loadLogs(), loadSms()]);
     } catch (err) {
       setError(errorText(err));
     }
@@ -222,18 +230,23 @@ export default function FarmerDetail() {
   if (!farmer) return <div className="center-msg">Loading…</div>;
 
   const suggested = advisories[0]?.recommendations.map((r) => r.practice) || [];
+  const canSms = Boolean(farmer.phone) && farmer.status === 'active';
+  const smsStatus = { active: 'Getting advice', pending: 'Signing up', stopped: 'Stopped messages' }[farmer.status];
 
   return (
     <div>
       <Link to="/app/farmers" className="muted small">← All farmers</Link>
-      <div className="page-head"><h2>{farmer.fullName}</h2></div>
+      <div className="page-head"><h2>{farmer.fullName || farmer.phone}</h2></div>
 
       <div className="card profile">
         <div><span className="muted">Location</span>{[farmer.village, farmer.cell, farmer.sector].filter(Boolean).join(', ')}</div>
         <div><span className="muted">Phone</span>{farmer.phone || '—'}</div>
         <div><span className="muted">Crops</span>{farmer.crops.map((c) => catalog.crops[c]?.en).join(', ')}</div>
         <div><span className="muted">Plot</span>{farmer.plotSizeHa != null ? `${farmer.plotSizeHa} ha` : '—'}</div>
-        <div><span className="muted">Field agent</span>{farmer.agent?.name}</div>
+        <div><span className="muted">SMS</span>{farmer.phone ? smsStatus : 'No phone'}</div>
+        <div><span className="muted">Language</span>{farmer.language === 'en' ? 'English' : 'Kinyarwanda'}</div>
+        <div><span className="muted">Joined</span>{farmer.source === 'sms' ? 'By SMS' : 'On the website'}</div>
+        {farmer.agent?.name && <div><span className="muted">Field agent</span>{farmer.agent.name}</div>}
         <div><span className="muted">Consent</span>{farmer.consentGiven ? `Yes, ${fmtDate(farmer.consentDate)}` : 'No'}</div>
       </div>
 
@@ -245,8 +258,11 @@ export default function FarmerDetail() {
             <select value={crop} onChange={(e) => setCrop(e.target.value)}>
               {farmer.crops.map((c) => <option key={c} value={c}>{catalog.crops[c].en}</option>)}
             </select>
-            <button onClick={generate} disabled={busy}>{busy ? 'Checking forecast…' : 'Generate advice'}</button>
+            <button onClick={generate} disabled={busy}>{busy ? 'Checking forecast…' : canSms && sendSms ? 'Generate and send by SMS' : 'Generate advice'}</button>
           </div>
+          {canSms && (
+            <label className="check"><input type="checkbox" checked={sendSms} onChange={(e) => setSendSms(e.target.checked)} /> Send the top advice to {farmer.phone} by SMS</label>
+          )}
           {error && <div className="alert error">{error}</div>}
         </div>
       )}
@@ -263,6 +279,20 @@ export default function FarmerDetail() {
       ))}
 
       <PracticeTracker farmerId={id} logs={logs} canEdit={canEdit} onLogged={loadLogs} suggested={suggested} />
+
+      <div className="card">
+        <h3>SMS conversation</h3>
+        {sms.length === 0 ? <p className="muted">No SMS with this farmer yet.</p> : (
+          <div className="sms-thread">
+            {sms.map((m) => (
+              <div key={m._id} className={`bubble ${m.direction === 'in' ? 'from-farmer' : 'from-ecorise'}`}>
+                <span className="bubble-text">{m.text}</span>
+                <span className="bubble-time">{fmtDate(m.createdAt)}{m.status === 'failed' ? ' · not delivered' : ''}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

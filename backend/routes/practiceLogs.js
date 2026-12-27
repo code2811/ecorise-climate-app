@@ -18,7 +18,7 @@ router.get('/', wrap(async (req, res) => {
 }));
 
 // Agent records what they found on a visit.
-router.post('/', requireRole('agent', 'admin'), wrap(async (req, res) => {
+router.post('/', requireRole('agent', 'admin', 'coop_lead'), wrap(async (req, res) => {
   const farmer = await findInScope(req.user, req.body?.farmerId);
   const data = pick(req.body, ['practice', 'status', 'notes', 'visitDate', 'advisory']);
   if (data.visitDate && new Date(data.visitDate) > new Date()) throw httpError(400, 'Visit date cannot be in the future');
@@ -26,7 +26,8 @@ router.post('/', requireRole('agent', 'admin'), wrap(async (req, res) => {
     ...data,
     verified: req.body.verified === true,
     farmer: farmer._id,
-    agent: farmer.agent._id,
+    agent: req.user.role === 'agent' ? req.user._id : farmer.agent?._id,
+    source: 'web',
   });
   res.status(201).json(log);
 }));

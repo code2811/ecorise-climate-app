@@ -6,11 +6,12 @@ const { PRACTICES, PRACTICE_STATUSES } = require('../config/catalog');
 const practiceLogSchema = new mongoose.Schema(
   {
     farmer: { type: mongoose.Schema.Types.ObjectId, ref: 'Farmer', required: true },
-    agent: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    agent: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    source: { type: String, enum: ['sms', 'web'], default: 'web' },
     advisory: { type: mongoose.Schema.Types.ObjectId, ref: 'Advisory' },
     practice: { type: String, enum: Object.keys(PRACTICES), required: true },
     status: { type: String, enum: PRACTICE_STATUSES, required: true },
-    // true = the agent saw it on the farm, false = farmer reported it
+    // true = someone saw it on the farm, false = farmer reported it (e.g. by SMS)
     verified: { type: Boolean, default: false },
     visitDate: { type: Date, default: Date.now },
     notes: { type: String, trim: true, maxlength: 500 },

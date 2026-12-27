@@ -1,52 +1,52 @@
 # Capstone demo script (about 7 minutes)
 
-**Before you start:** open the live site 5 minutes early so the free server is awake. Log in once on each
-account in separate browser windows (or private windows) so you can switch quickly.
+**Before you start:** open the live site 5 minutes early so the free server is awake. Log in as
+`lead@ecorise.rw` in one window. If you set up the Africa's Talking sandbox, open its phone simulator too.
 
-## 1. The problem (1 min, landing page)
+## 1. The problem (1 min, home page)
 
-- Fewer than 10% of farmers in Sub-Saharan Africa use digital farm tools. Most direct-to-farmer apps assume a
-  smartphone, mobile data and digital literacy.
-- EcoRise puts the tool in the hands of **field agents farmers already trust**, and measures whether
-  advice turns into **real practice change**, not just how much advice is sent.
+- Rwandan smallholders depend on rain that is getting harder to predict.
+- Fewer than 1 in 10 farmers in Sub-Saharan Africa use any digital farm tool; most apps assume a smartphone
+  and mobile data.
+- EcoRise uses SMS on a basic phone, and measures whether advice turns into **practice change**, not just how
+  many messages were sent.
+- Toggle the sample conversation between Kinyarwanda and English.
 
-## 2. The agent's day (3 min, log in as `agent1@ecorise.rw`)
+## 2. A farmer joins (2.5 min, Phone simulator)
 
-1. **Dashboard:** "This is Agent Aline's view. She only sees her own farmers."
-2. **Farmers → + Register farmer:** fill in a farmer live. Point out that **consent is required** before saving.
-3. Open the new farmer → **Generate advice**:
-   - The forecast numbers are **live for the sector** (Open-Meteo).
-   - The weather signals (heavy rain / dry spell / heat) drive the ranked practices.
-   - Toggle **Kinyarwanda / English**: the agent reads it to the farmer in Kinyarwanda.
-4. **Mark as delivered**, then record the farmer's **rating** (1 to 5).
-5. **Log a farm visit:** choose a practice, select *Adopted*, tick **"I saw this on the farm myself"**.
-   "This is the difference: adoption is **verified by the agent**, not self-reported."
+1. Click **New number**, then send `ECORISE`.
+2. Reply `1` (Kinyarwanda), `1,2` (maize and beans), `1` (Bumbogo), then `YEGO`.
+3. The farmer immediately gets this week's advice, based on the **live forecast** for Bumbogo.
+4. Reply `1` (I did it), then `5` (very useful).
+5. Show `INAMA` (advice now) and `HAGARIKA` (stop): after STOP, EcoRise sends nothing.
 
-## 3. The cooperative's view (1.5 min, log in as `lead@ecorise.rw`)
+## 3. The cooperative's view (2 min, Dashboard)
 
-- **Objective 3** progress bar: % of farmers with a practice update vs the 70% target.
-- **Objective 4**: satisfaction from farmer ratings vs the 75% target.
-- **Adoption by practice**: which practices farmers actually take up, and how many were verified.
-- **Agent activity**: which agents need support.
+- **Objective 3**: % of farmers who replied about a practice, against the 70% target.
+- **Objective 4**: satisfaction from SMS ratings, against the 75% target.
+- **Adoption by practice**: which practices farmers actually take up.
+- Click **Send this week's advice by SMS** to show weekly sending to everyone.
+- Open the new farmer from **Farmers** to show their profile, advice history and full SMS conversation.
 
-## 4. How it works & why it's trustworthy (1 min)
+## 4. How it works and why it's trustworthy (1 min)
 
 - Advice comes from **transparent rules** (season + 7-day forecast + crop) that an extension expert can review,
-  not a black box. The optional AI may only *reword* the advice; it cannot add new advice.
-- Role-based access, hashed passwords, consent recorded, data deletion if consent is withdrawn.
-- Automated tests for the rules engine and the pilot metrics (`npm test`).
+  not a black box.
+- Consent by SMS, STOP at any time, only the cooperative sees the data.
+- Automated tests for the SMS conversation, the rules engine and the pilot metrics (`npm test`).
 
-## 5. Limits & next steps (30 s)
+## 5. Limits and next steps (30 s)
 
-Six-week pilot = early adoption only. Future work: expert-validated rules, offline mode, USSD/voice for farmers,
-and full-season tracking.
+Six-week pilot = early adoption only, and SMS replies are self-reported. Next: expert-validated rules,
+spot checks on farms, USSD and voice in Kinyarwanda, more languages and countries.
 
 ## Likely questions
 
 | Question | Short answer |
 |---|---|
-| Why not use machine learning? | No local labelled data yet; rules are explainable and expert-reviewable. Data from the pilot could train a model later. |
-| What if there's no internet? | The forecast falls back to crop-only advice; offline mode is future work. |
-| How do you know adoption is real? | Each log is marked *verified on the farm* or *farmer-reported*, and the dashboard shows both. |
+| Why SMS and not an app? | It works on any phone, with no data or app to install, which fits most rural households. |
+| How do you know adoption is real? | Replies are self-reported; the dashboard separates them from updates seen on the farm, and the pilot adds spot checks. |
 | Who validates the advice? | An agricultural extension expert reviews `rules.js` (Objective 1). |
-| Why agents, not farmers? | Smartphone and data access are low; agents are already trusted through cooperatives. |
+| What does SMS cost? | A few francs per message through Africa's Talking; the sandbox is free for testing. |
+| Why not machine learning? | No local labelled data yet; rules are explainable. Pilot data could train a model later. |
+| What if a farmer sends something unexpected? | They get a short help message; during sign-up the question is repeated. |

@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard';
 import Farmers from './pages/Farmers';
 import FarmerDetail from './pages/FarmerDetail';
 import Users from './pages/Users';
+import Phone from './pages/Phone';
 import './App.css';
 
 function Shell() {
@@ -21,6 +22,7 @@ function Shell() {
         <div className="nav-links">
           <NavLink to="/app" end>Dashboard</NavLink>
           <NavLink to="/app/farmers">Farmers</NavLink>
+          {user.role !== 'agent' && <NavLink to="/app/phone">Phone simulator</NavLink>}
           {user.role === 'admin' && <NavLink to="/app/users">Users</NavLink>}
         </div>
         <div className="nav-user">
@@ -34,6 +36,7 @@ function Shell() {
           <Route path="farmers" element={<Farmers />} />
           <Route path="farmers/:id" element={<FarmerDetail />} />
           {user.role === 'admin' && <Route path="users" element={<Users />} />}
+          {user.role !== 'agent' && <Route path="phone" element={<Phone />} />}
           <Route path="*" element={<Navigate to="/app" replace />} />
         </Routes>
       </main>

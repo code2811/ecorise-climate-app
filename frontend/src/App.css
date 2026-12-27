@@ -58,6 +58,7 @@ h4 { margin: 1rem 0 0.5rem; }
 
 /* Forms & buttons */
 button, .button {
+  font-family: inherit;
   background: var(--green); color: #fff; border: none; border-radius: 8px; padding: 0.6rem 1.1rem;
   font-size: 0.95rem; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block;
 }
@@ -90,7 +91,8 @@ th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 2px
 td { border-bottom: 1px solid var(--border); padding: 0.55rem 0.5rem; }
 tr.clickable { cursor: pointer; }
 tr.clickable:hover { background: var(--green-light); }
-td a { color: var(--green-dark); font-weight: 600; text-decoration: none; }
+td a, .card p a, .card > a { color: var(--green-dark); font-weight: 700; }
+td a { text-decoration: none; }
 .card:has(table) { overflow-x: auto; }
 
 /* Pills */
@@ -138,3 +140,31 @@ summary { cursor: pointer; color: var(--green-dark); font-weight: 600; }
   th:nth-child(n+5), td:nth-child(n+5) { display: none; }
   .profile th, .profile td { display: table-cell; }
 }
+
+/* SMS: phone simulator and conversations */
+.page-intro { margin: -0.5rem 0 1.25rem; max-width: 60ch; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.phone-layout { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
+.phone {
+  flex: 0 1 380px; width: 100%; max-width: 380px; height: 640px; display: flex; flex-direction: column;
+  background: #fff; border: 10px solid #1f2a22; border-radius: 36px; overflow: hidden;
+}
+.phone-top { display: flex; flex-direction: column; align-items: center; padding: 0.75rem; border-bottom: 1px solid var(--border); background: #f3f6ef; }
+.phone-contact { font-family: 'Outfit', sans-serif; font-weight: 700; }
+.phone-screen { flex: 1; overflow-y: auto; padding: 1rem 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; background: #fbfcf9; }
+.phone-empty { color: var(--muted); text-align: center; margin: auto 1rem; }
+.phone-input { display: flex; gap: 0.5rem; padding: 0.6rem; border-top: 1px solid var(--border); }
+.phone-input input { flex: 1; min-width: 0; }
+.phone-side { flex: 1 1 320px; min-width: 0; }
+.bubble { max-width: 82%; padding: 0.55rem 0.75rem; border-radius: 16px; font-size: 0.93rem; display: flex; flex-direction: column; gap: 0.2rem; white-space: pre-line; }
+.bubble.from-ecorise { align-self: flex-start; background: #eaf4e2; border-bottom-left-radius: 4px; }
+.bubble.from-farmer { align-self: flex-end; background: var(--green-dark); color: #fff; border-bottom-right-radius: 4px; }
+.bubble-time { font-size: 0.72rem; opacity: 0.75; align-self: flex-end; }
+.sms-thread { display: flex; flex-direction: column; gap: 0.5rem; max-height: 420px; overflow-y: auto; padding: 0.25rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.chip { background: #fff; color: var(--green-dark); border: 1px solid var(--green); padding: 0.4rem 0.8rem; min-height: 40px; border-radius: 999px; font-size: 0.88rem; }
+.chip:hover { background: var(--green-light); }
+.pill.sms-active { background: var(--green-light); color: var(--green-dark); }
+.pill.sms-pending { background: #fff3e0; color: #8a4b00; }
+.pill.sms-stopped { background: #eceff1; color: #455a64; }
+@media (max-width: 640px) { .phone { height: 560px; border-width: 6px; } }

@@ -3,9 +3,11 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api, { errorText } from '../api';
 import { useAuth } from '../AuthContext';
 
+const SMS_STATUS = { active: 'Active', pending: 'Signing up', stopped: 'Stopped' };
+
 const EMPTY = {
   fullName: '', phone: '', gender: '', village: '', cell: '', sector: '', crops: [], plotSizeHa: '', notes: '',
-  consentGiven: false, agentId: '',
+  consentGiven: false, agentId: '', language: 'rw',
 };
 
 function FarmerForm({ onSaved, onCancel }) {
@@ -33,6 +35,8 @@ function FarmerForm({ onSaved, onCancel }) {
     try {
       const body = { ...form, plotSizeHa: form.plotSizeHa === '' ? undefined : Number(form.plotSizeHa) };
       if (!body.gender) delete body.gender;
+      if (!body.agentId) delete body.agentId;
+      if (!body.phone) delete body.phone;
       const { data } = await api.post('/farmers', body);
       onSaved(data);
     } catch (err) {
@@ -47,7 +51,12 @@ function FarmerForm({ onSaved, onCancel }) {
       {error && <div className="alert error">{error}</div>}
       <div className="form-grid">
         <label>Full name *<input value={form.fullName} onChange={set('fullName')} required /></label>
-        <label>Phone<input value={form.phone} onChange={set('phone')} placeholder="+2507…" /></label>
+        <label>Phone (for SMS advice)<input value={form.phone} onChange={set('phone')} placeholder="0788 123 456" /></label>
+        <label>SMS language
+          <select value={form.language} onChange={set('language')}>
+            <option value="rw">Kinyarwanda</option><option value="en">English</option>
+          </select>
+        </label>
         <label>Gender
           <select value={form.gender} onChange={set('gender')}>
             <option value="">—</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option>
@@ -63,9 +72,9 @@ function FarmerForm({ onSaved, onCancel }) {
         <label>Village<input value={form.village} onChange={set('village')} /></label>
         <label>Plot size (ha)<input type="number" step="0.01" min="0" max="50" value={form.plotSizeHa} onChange={set('plotSizeHa')} /></label>
         {user.role === 'admin' && (
-          <label>Field agent *
-            <select value={form.agentId} onChange={set('agentId')} required>
-              <option value="">Choose…</option>
+          <label>Field agent (optional)
+            <select value={form.agentId} onChange={set('agentId')}>
+              <option value="">None</option>
               {agents.map((a) => <option key={a._id} value={a._id}>{a.name}</option>)}
             </select>
           </label>
@@ -82,7 +91,7 @@ function FarmerForm({ onSaved, onCancel }) {
       <label>Notes<textarea value={form.notes} onChange={set('notes')} rows={2} /></label>
       <label className="check consent">
         <input type="checkbox" checked={form.consentGiven} onChange={set('consentGiven')} />
-        The farmer agrees to take part in the EcoRise pilot and for their information to be stored.
+        The farmer agrees to take part in the EcoRise pilot, to receive advice by SMS, and for their information to be stored.
       </label>
       <div className="actions">
         <button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save farmer'}</button>
@@ -93,14 +102,13 @@ function FarmerForm({ onSaved, onCancel }) {
 }
 
 export default function Farmers() {
-  const { user, catalog } = useAuth();
+  const { catalog } = useAuth();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const [farmers, setFarmers] = useState(null);
   const [q, setQ] = useState('');
   const [error, setError] = useState('');
   const showForm = params.get('new') === '1';
-  const canAdd = user.role === 'agent' || user.role === 'admin';
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -115,7 +123,7 @@ export default function Farmers() {
     <div>
       <div className="page-head">
         <h2>Farmers</h2>
-        {canAdd && !showForm && <button onClick={() => setParams({ new: '1' })}>+ Register farmer</button>}
+        {!showForm && <button onClick={() => setParams({ new: '1' })}>+ Register farmer</button>}
       </div>
 
       {showForm && <FarmerForm onSaved={(f) => navigate(`/app/farmers/${f._id}`)} onCancel={() => setParams({})} />}
@@ -128,15 +136,16 @@ export default function Farmers() {
       ) : (
         <div className="card">
           <table>
-            <thead><tr><th>Name</th><th>Village</th><th>Crops</th><th>Plot (ha)</th>{user.role !== 'agent' && <th>Agent</th>}</tr></thead>
+            <thead><tr><th>Name</th><th>Phone</th><th>Location</th><th>Crops</th><th>Joined</th><th>SMS</th></tr></thead>
             <tbody>
               {farmers.map((f) => (
                 <tr key={f._id} className="clickable" onClick={() => navigate(`/app/farmers/${f._id}`)}>
-                  <td><Link to={`/app/farmers/${f._id}`}>{f.fullName}</Link></td>
-                  <td>{f.village || '—'}, {f.sector}</td>
-                  <td>{f.crops.map((c) => catalog.crops[c]?.en || c).join(', ')}</td>
-                  <td>{f.plotSizeHa ?? '—'}</td>
-                  {user.role !== 'agent' && <td>{f.agent?.name}</td>}
+                  <td><Link to={`/app/farmers/${f._id}`}>{f.fullName || 'Name not given'}</Link></td>
+                  <td>{f.phone || '—'}</td>
+                  <td>{[f.village, f.sector].filter(Boolean).join(', ') || '—'}</td>
+                  <td>{f.crops.map((c) => catalog.crops[c]?.en || c).join(', ') || '—'}</td>
+                  <td>{f.source === 'sms' ? 'By SMS' : 'On website'}</td>
+                  <td><span className={`pill sms-${f.status}`}>{SMS_STATUS[f.status] || f.status}</span></td>
                 </tr>
               ))}
             </tbody>

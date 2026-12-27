@@ -32,10 +32,25 @@ export default function Dashboard() {
   const { user, catalog } = useAuth();
   const [stats, setStats] = useState(null);
   const [error, setError] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendResult, setSendResult] = useState('');
 
-  useEffect(() => {
-    api.get('/dashboard').then((r) => setStats(r.data)).catch((e) => setError(errorText(e)));
-  }, []);
+  const load = () => api.get('/dashboard').then((r) => setStats(r.data)).catch((e) => setError(errorText(e)));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, []);
+
+  const sendWeekly = async () => {
+    setSending(true);
+    setSendResult('');
+    try {
+      const { data } = await api.post('/sms/broadcast');
+      setSendResult(`Advice sent to ${data.sent} of ${data.farmers} farmers${data.failed ? `, ${data.failed} failed` : ''}.`);
+      load();
+    } catch (err) {
+      setSendResult(errorText(err));
+    }
+    setSending(false);
+  };
 
   if (error) return <div className="alert error">{error}</div>;
   if (!stats) return <div className="center-msg">Loading…</div>;
@@ -47,14 +62,18 @@ export default function Dashboard() {
     <div>
       <div className="page-head">
         <h2>Muraho, {user.name.split(' ')[0]}</h2>
-        {user.role === 'agent' && <Link className="button" to="/app/farmers?new=1">+ Register farmer</Link>}
+        {user.role === 'agent'
+          ? <Link className="button" to="/app/farmers?new=1">+ Register farmer</Link>
+          : <button onClick={sendWeekly} disabled={sending}>{sending ? 'Sending…' : 'Send this week\u2019s advice by SMS'}</button>}
       </div>
 
+      {sendResult && <div className="alert info">{sendResult}</div>}
+
       <div className="grid stats">
-        <Stat label="Farmers registered" value={totals.farmers} sub={`${totals.femaleFarmers} women`} />
-        <Stat label="Advisories generated" value={totals.advisories} sub={`${totals.advisoriesDelivered} delivered`} />
-        <Stat label="Practice updates logged" value={totals.practiceUpdates} />
-        {user.role !== 'agent' && <Stat label="Field agents" value={totals.agents} />}
+        <Stat label="Farmers registered" value={totals.farmers} sub={`${stats.sms?.active ?? 0} joined by SMS · ${totals.femaleFarmers} women`} />
+        <Stat label="Advice sent" value={totals.advisories} sub={`${totals.advisoriesDelivered} delivered`} />
+        <Stat label="Practice updates" value={totals.practiceUpdates} sub="Replies by SMS and visits" />
+        {user.role !== 'agent' && <Stat label="Signing up now" value={stats.sms?.signingUp ?? 0} sub={`${stats.sms?.stopped ?? 0} stopped messages`} />}
       </div>
 
       <div className="grid two">
@@ -62,7 +81,7 @@ export default function Dashboard() {
           title="Farmers with a practice update"
           value={objective3.percent}
           target={objective3.target}
-          detail={`${objective3.farmersWithUpdate} of ${totals.farmers} farmers have at least one logged update (Objective 3).`}
+          detail={`${objective3.farmersWithUpdate} of ${totals.farmers} farmers have replied about a practice at least once (Objective 3).`}
         />
         <Target
           title="Farmer satisfaction"
@@ -70,7 +89,7 @@ export default function Dashboard() {
           target={objective4.target}
           detail={objective4.responses
             ? `Average rating ${objective4.averageRating}/5 from ${objective4.responses} farmers (Objective 4).`
-            : 'No ratings yet. Record ratings on each advisory.'}
+            : 'No ratings yet. Farmers rate advice by SMS after they reply.'}
         />
       </div>
 
@@ -95,12 +114,12 @@ export default function Dashboard() {
             </tbody>
           </table>
         )}
-        <p className="muted small">Adoption = adopted or partly adopted, using each farmer's latest status. Verified = seen by the agent on the farm.</p>
+        <p className="muted small">Adoption = adopted or partly adopted, using each farmer's latest answer. Verified = seen on the farm by cooperative staff; SMS replies are farmer-reported.</p>
       </div>
 
-      {user.role !== 'agent' && (
+      {user.role !== 'agent' && byAgent.some((a) => a.farmers > 0) && (
         <div className="card">
-          <h3>Agent activity</h3>
+          <h3>Field agent activity</h3>
           <table>
             <thead><tr><th>Agent</th><th>Farmers</th><th>Advisories</th><th>Practice updates</th></tr></thead>
             <tbody>

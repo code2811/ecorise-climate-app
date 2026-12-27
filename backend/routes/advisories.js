@@ -1,50 +1,25 @@
 const router = require('express').Router();
 const mongoose = require('mongoose');
 const Advisory = require('../models/Advisory');
-const PracticeLog = require('../models/PracticeLog');
 const Farmer = require('../models/Farmer');
-const { CROPS } = require('../config/catalog');
 const { requireAuth, requireRole, farmerScope } = require('../middleware/auth');
-const { generateRecommendations } = require('../services/rules');
-const { getForecast } = require('../services/weather');
-const { summarize } = require('../services/llm');
+const { createAdvisory, sendAdviceSms } = require('../services/advice');
 const { findInScope } = require('./farmers');
 const { wrap, httpError } = require('./util');
 
 router.use(requireAuth);
 
 // Generate advice for one farmer + crop: forecast → rules → (optional) AI wording.
-router.post('/', requireRole('agent', 'admin'), wrap(async (req, res) => {
-  const { farmerId, crop } = req.body || {};
+// With sendSms: true, the top recommendation also goes to the farmer by SMS.
+router.post('/', requireRole('agent', 'admin', 'coop_lead'), wrap(async (req, res) => {
+  const { farmerId, crop, sendSms } = req.body || {};
   const farmer = await findInScope(req.user, farmerId);
   if (!farmer.crops.includes(crop)) throw httpError(400, 'This farmer does not grow that crop');
-
-  const weather = await getForecast(farmer.sector);
-  const { season, signals, recommendations } = generateRecommendations({ crop, forecast: weather });
-  const summary = await summarize({ cropName: CROPS[crop].en, recommendations });
-
-  const advisory = await Advisory.create({
-    farmer: farmer._id,
-    agent: farmer.agent._id,
-    crop,
-    sector: farmer.sector,
-    season,
-    weather,
-    signals,
-    recommendations,
-    ...summary,
-  });
-
-  // Start tracking each recommended practice the farmer is not tracked for yet,
-  // without overwriting an existing status (e.g. already "adopted").
-  const existing = await PracticeLog.distinct('practice', { farmer: farmer._id });
-  const fresh = recommendations.filter((r) => !existing.includes(r.practice));
-  if (fresh.length) {
-    await PracticeLog.insertMany(fresh.map((r) => ({
-      farmer: farmer._id, agent: farmer.agent._id, advisory: advisory._id, practice: r.practice, status: 'recommended',
-    })));
+  if (sendSms && (!farmer.phone || farmer.status !== 'active')) {
+    throw httpError(400, 'This farmer has no active phone number for SMS');
   }
-
+  let advisory = await createAdvisory(farmer, crop, { channel: sendSms ? 'sms' : 'web' });
+  if (sendSms) ({ advisory } = await sendAdviceSms(farmer, { advisory }));
   res.status(201).json(advisory);
 }));
 
@@ -67,7 +42,7 @@ async function findAdvisory(user, id) {
 }
 
 // Agent confirms the advice was relayed to the farmer.
-router.patch('/:id/deliver', requireRole('agent', 'admin'), wrap(async (req, res) => {
+router.patch('/:id/deliver', requireRole('agent', 'admin', 'coop_lead'), wrap(async (req, res) => {
   const advisory = await findAdvisory(req.user, req.params.id);
   advisory.deliveredAt = advisory.deliveredAt || new Date();
   await advisory.save();
@@ -75,7 +50,7 @@ router.patch('/:id/deliver', requireRole('agent', 'admin'), wrap(async (req, res
 }));
 
 // Farmer's rating of the advice (1–5), recorded by the agent.
-router.patch('/:id/feedback', requireRole('agent', 'admin'), wrap(async (req, res) => {
+router.patch('/:id/feedback', requireRole('agent', 'admin', 'coop_lead'), wrap(async (req, res) => {
   const rating = Number(req.body?.rating);
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw httpError(400, 'Rating must be 1 to 5');
   const advisory = await findAdvisory(req.user, req.params.id);

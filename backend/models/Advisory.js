@@ -15,7 +15,8 @@ const recommendationSchema = new mongoose.Schema(
 const advisorySchema = new mongoose.Schema(
   {
     farmer: { type: mongoose.Schema.Types.ObjectId, ref: 'Farmer', required: true },
-    agent: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    agent: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    channel: { type: String, enum: ['sms', 'web'], default: 'web' },
     crop: { type: String, enum: Object.keys(CROPS), required: true },
     sector: String,
     season: { type: String, enum: ['A', 'B', 'C'] },
@@ -33,8 +34,8 @@ const advisorySchema = new mongoose.Schema(
     summary_en: String,
     summary_rw: String,
     generatedBy: { type: String, enum: ['rules', 'rules+llm'], default: 'rules' },
-    deliveredAt: Date, // when the agent relayed it to the farmer
-    feedbackRating: { type: Number, min: 1, max: 5 }, // farmer's rating (Objective 4)
+    deliveredAt: Date, // when it reached the farmer (SMS sent, or relayed in person)
+    feedbackRating: { type: Number, min: 1, max: 5 }, // farmer's rating (Objective 4), by SMS or recorded on the website
     feedbackComment: { type: String, maxlength: 500 },
   },
   { timestamps: true }

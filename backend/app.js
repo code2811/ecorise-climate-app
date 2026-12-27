@@ -6,6 +6,7 @@ const app = express();
 const origins = (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
 app.use(cors(origins.length ? { origin: origins } : {}));
 app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: false, limit: '20kb' })); // SMS provider callbacks
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api/auth', require('./routes/auth'));
@@ -15,6 +16,7 @@ app.use('/api/farmers', require('./routes/farmers'));
 app.use('/api/advisories', require('./routes/advisories'));
 app.use('/api/practice-logs', require('./routes/practiceLogs'));
 app.use('/api/dashboard', require('./routes/dashboard'));
+app.use('/api/sms', require('./routes/sms'));
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 

@@ -8,7 +8,9 @@ const { computeStats } = require('../services/stats');
 const { wrap } = require('./util');
 
 router.get('/', requireAuth, wrap(async (req, res) => {
-  const farmers = await Farmer.find(farmerScope(req.user)).select('_id agent gender').lean();
+  const all = await Farmer.find(farmerScope(req.user)).select('_id agent gender source status').lean();
+  // Farmers still answering the SMS sign-up questions are not registered yet.
+  const farmers = all.filter((f) => f.status !== 'pending');
   const ids = farmers.map((f) => f._id);
 
   let agentFilter = { role: 'agent' };
@@ -21,7 +23,13 @@ router.get('/', requireAuth, wrap(async (req, res) => {
     User.find(agentFilter).select('name').lean(),
   ]);
 
-  res.json(computeStats({ farmers, advisories, logs, agents }));
+  const stats = computeStats({ farmers, advisories, logs, agents });
+  stats.sms = {
+    active: farmers.filter((f) => f.source === 'sms' && f.status === 'active').length,
+    stopped: farmers.filter((f) => f.status === 'stopped').length,
+    signingUp: all.length - farmers.length,
+  };
+  res.json(stats);
 }));
 
 module.exports = router;

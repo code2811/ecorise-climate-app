@@ -4,10 +4,13 @@ const Farmer = require('../models/Farmer');
 const Advisory = require('../models/Advisory');
 const PracticeLog = require('../models/PracticeLog');
 const User = require('../models/User');
+const SmsMessage = require('../models/SmsMessage');
+const { PILOT_COOPERATIVE } = require('../config/catalog');
+const { normalizePhone } = require('../services/sms/conversation');
 const { requireAuth, requireRole, farmerScope } = require('../middleware/auth');
 const { wrap, httpError, pick } = require('./util');
 
-const FIELDS = ['fullName', 'phone', 'gender', 'village', 'cell', 'sector', 'crops', 'plotSizeHa', 'notes'];
+const FIELDS = ['fullName', 'phone', 'gender', 'village', 'cell', 'sector', 'crops', 'plotSizeHa', 'notes', 'language'];
 
 router.use(requireAuth);
 
@@ -30,17 +33,27 @@ router.get('/', wrap(async (req, res) => {
   res.json(farmers);
 }));
 
-router.post('/', requireRole('agent', 'admin'), wrap(async (req, res) => {
-  let agent = req.user;
-  if (req.user.role === 'admin') {
-    agent = await User.findOne({ _id: req.body.agentId, role: 'agent' });
-    if (!agent) throw httpError(400, 'Choose an agent for this farmer');
+router.post('/', requireRole('agent', 'admin', 'coop_lead'), wrap(async (req, res) => {
+  let agent = null;
+  if (req.user.role === 'agent') agent = req.user;
+  else if (req.body.agentId) {
+    agent = await User.findOne({ _id: req.body.agentId, role: 'agent' }).catch(() => null);
+    if (!agent) throw httpError(400, 'That field agent was not found');
+  }
+  const data = pick(req.body, FIELDS);
+  if (data.phone) {
+    data.phone = normalizePhone(data.phone);
+    if (!data.phone) throw httpError(400, 'Enter a phone number like 0788 123 456');
   }
   const farmer = await Farmer.create({
-    ...pick(req.body, FIELDS),
+    ...data,
     consentGiven: req.body.consentGiven === true,
-    agent: agent._id,
-    cooperative: agent.cooperative,
+    consentDate: new Date(),
+    agent: agent?._id,
+    cooperative: agent?.cooperative || req.user.cooperative || PILOT_COOPERATIVE,
+    source: 'web',
+    status: 'active',
+    smsStep: 'done',
   });
   res.status(201).json(farmer);
 }));
@@ -49,9 +62,14 @@ router.get('/:id', wrap(async (req, res) => {
   res.json(await findInScope(req.user, req.params.id));
 }));
 
-router.patch('/:id', requireRole('agent', 'admin'), wrap(async (req, res) => {
+router.patch('/:id', requireRole('agent', 'admin', 'coop_lead'), wrap(async (req, res) => {
   const farmer = await findInScope(req.user, req.params.id);
-  Object.assign(farmer, pick(req.body, FIELDS));
+  const data = pick(req.body, FIELDS);
+  if (data.phone) {
+    data.phone = normalizePhone(data.phone);
+    if (!data.phone) throw httpError(400, 'Enter a phone number like 0788 123 456');
+  }
+  Object.assign(farmer, data);
   await farmer.save();
   res.json(farmer);
 }));
@@ -62,6 +80,7 @@ router.delete('/:id', requireRole('admin'), wrap(async (req, res) => {
   await Promise.all([
     Advisory.deleteMany({ farmer: farmer._id }),
     PracticeLog.deleteMany({ farmer: farmer._id }),
+    SmsMessage.deleteMany({ $or: [{ farmer: farmer._id }, ...(farmer.phone ? [{ phone: farmer.phone }] : [])] }),
     farmer.deleteOne(),
   ]);
   res.status(204).end();

@@ -26,6 +26,12 @@ const PRACTICES = {
 
 const PRACTICE_STATUSES = ['recommended', 'adopted', 'partially_adopted', 'not_adopted'];
 
+// Languages farmers can choose when they join by SMS.
+const LANGUAGES = { rw: 'Kinyarwanda', en: 'English' };
+
+// Cooperative that farmers who join by SMS belong to during the pilot.
+const PILOT_COOPERATIVE = process.env.PILOT_COOPERATIVE || 'Bumbogo Farmers Cooperative';
+
 // Approximate sector centre points, used only to fetch a weather forecast.
 // Add or correct sectors for the real pilot site.
 const SECTORS = {
@@ -36,4 +42,4 @@ const SECTORS = {
   Ngoma: { district: 'Huye', lat: -2.6, lon: 29.74 },
 };
 
-module.exports = { ROLES, CROPS, PRACTICES, PRACTICE_STATUSES, SECTORS };
+module.exports = { ROLES, CROPS, PRACTICES, PRACTICE_STATUSES, SECTORS, LANGUAGES, PILOT_COOPERATIVE };

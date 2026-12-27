@@ -58,8 +58,13 @@ Back in Render → your service → **Environment**:
 
 ## 6. Check
 
-Open the Vercel URL → **Platform Login** → `agent1@ecorise.rw` / `EcoRise2027!`.
-Open a farmer → **Generate advice**. You should see live forecast numbers for the sector.
+Open the Vercel URL → **Sign in** → `lead@ecorise.rw` / `EcoRise2027!`.
+Open **Phone simulator** → **New number** → send `ECORISE` and follow the questions. After `YES`, the advice should show live forecast numbers for the sector.
+
+## Real SMS (optional)
+
+See "Real SMS with Africa's Talking" in the README. In Render, add `SMS_PROVIDER`, `AT_USERNAME`, `AT_API_KEY`
+and `SMS_WEBHOOK_KEY`, then set the incoming-messages callback URL in Africa's Talking.
 
 ## Before the real pilot
 

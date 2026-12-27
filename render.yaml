@@ -22,3 +22,7 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
+      - key: SMS_WEBHOOK_KEY
+        generateValue: true
+      - key: CRON_KEY
+        generateValue: true
