@@ -69,11 +69,14 @@ function step(farmer, rawText) {
         };
       }
       case 'sector': {
+        // A number from the list, or the sector's name ("Muhazi")
         const picked = numbers(text, SECTOR_KEYS.length);
-        if (!picked || picked.length !== 1) {
+        const byName = SECTOR_KEYS.find((s) => s.toUpperCase() === text);
+        const sector = byName || (picked && picked.length === 1 ? SECTOR_KEYS[picked[0] - 1] : null);
+        if (!sector) {
           return { updates: {}, replies: [`${say('notUnderstood')} ${T.askSector[lang]()}`], action: null };
         }
-        return { updates: { sector: SECTOR_KEYS[picked[0] - 1], smsStep: 'consent' }, replies: [say('askConsent')], action: null };
+        return { updates: { sector, smsStep: 'consent' }, replies: [say('askConsent')], action: null };
       }
       case 'consent':
       default: {

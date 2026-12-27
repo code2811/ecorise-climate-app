@@ -43,6 +43,13 @@ test('wrong answers repeat the question', () => {
   assert.match(run({ status: 'pending', smsStep: 'language' }, '7').replies[0], /Choose a language/);
 });
 
+test('sector can be a number or its name', () => {
+  const farmer = { status: 'pending', smsStep: 'sector', language: 'rw' };
+  assert.equal(run(farmer, '3').farmer.sector, 'Muhazi');
+  assert.equal(run(farmer, 'muhazi').farmer.sector, 'Muhazi');
+  assert.match(run(farmer, 'Kigali').replies[0], /Ntitwabyumvise/);
+});
+
 test('saying NO to consent stops sign-up', () => {
   const r = run({ status: 'pending', smsStep: 'consent', language: 'en' }, 'no');
   assert.equal(r.farmer.status, 'stopped');

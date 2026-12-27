@@ -40,7 +40,7 @@ test('dry spell in planting window recommends mulching and delayed planting', ()
 });
 
 test('no forecast still gives crop advice, in both languages, max 5, no duplicates', () => {
-  for (const crop of ['maize', 'beans', 'irish_potato']) {
+  for (const crop of Object.keys(require('../config/catalog').CROPS)) {
     const r = generateRecommendations({ crop, forecast: { available: false } });
     assert.ok(r.recommendations.length >= 1 && r.recommendations.length <= 5);
     assert.equal(new Set(practices(r)).size, r.recommendations.length);
