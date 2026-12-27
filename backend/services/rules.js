@@ -83,6 +83,26 @@ const TEXT = {
     en: 'Use certified seed of tolerant varieties from the cooperative or an agro-dealer.',
     rw: "Koresha imbuto zemewe zihanganira ibihe, uzikure kuri koperative cyangwa ku mucuruzi w'inyongeramusaruro.",
   },
+  clean_cuttings: {
+    reason: 'Diseased cuttings spread cassava diseases to the whole field.',
+    en: 'Plant clean, disease-free cassava cuttings from a trusted source.',
+    rw: "Tera ibiti by'imyumbati bitarwaye, ubikuye ahantu hizewe.",
+  },
+  sweet_potato_ridges: {
+    reason: 'Ridges and mounds drain water and help roots grow.',
+    en: 'Plant sweet potato vines on ridges or mounds so extra water drains away.',
+    rw: "Tera imigozi y'ibijumba ku mitabo cyangwa ku birundo kugira ngo amazi arenze atembe.",
+  },
+  sorghum_intercrop: {
+    reason: 'Mixing crops protects soil and spreads risk.',
+    en: 'Intercrop sorghum with beans or soybean to cover and feed the soil.',
+    rw: "Vanga amasaka n'ibishyimbo cyangwa soya kugira ngo ubutaka butwikirwe kandi bugire ifumbire.",
+  },
+  banana_mulch: {
+    reason: 'Bananas need steady soil moisture.',
+    en: 'Mulch around banana plants with dry leaves and crop residues to keep the soil moist.',
+    rw: "Sasira hafi y'insina ukoresheje ibibabi byumye n'ibisigazwa by'imyaka kugira ngo ubutaka bugumane ubuhehere.",
+  },
   agroforestry: {
     reason: 'Trees reduce erosion and give shade and fodder.',
     en: 'Plant trees on field boundaries (e.g. Grevillea, Calliandra) for shade, soil protection and fodder.',
@@ -123,6 +143,11 @@ function generateRecommendations({ crop, forecast, date = new Date() }) {
     recs.push(rec('ridging', 'ridging', signals.includes('heavy_rain') ? 'high' : 'medium'));
     recs.push(rec('improved_seed', 'improved_seed', 'low'));
   }
+  if (crop === 'cassava') recs.push(rec('improved_seed', 'clean_cuttings', 'medium'));
+  if (crop === 'sweet_potato') recs.push(rec('ridging', 'sweet_potato_ridges', signals.includes('heavy_rain') ? 'high' : 'medium'));
+  if (crop === 'sorghum') recs.push(rec('intercropping', 'sorghum_intercrop', 'medium'));
+  if (crop === 'banana') recs.push(rec('mulching', 'banana_mulch', 'medium'));
+  if (crop === 'soybean') recs.push(rec('compost', 'compost', 'medium'));
 
   // Long-term resilience practice, always offered last
   recs.push(rec('agroforestry', 'agroforestry', 'low'));

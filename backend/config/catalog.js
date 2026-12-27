@@ -9,6 +9,11 @@ const CROPS = {
   maize: { en: 'Maize', rw: 'Ibigori' },
   beans: { en: 'Beans', rw: 'Ibishyimbo' },
   irish_potato: { en: 'Irish potato', rw: 'Ibirayi' },
+  cassava: { en: 'Cassava', rw: 'Imyumbati' },
+  sweet_potato: { en: 'Sweet potato', rw: 'Ibijumba' },
+  sorghum: { en: 'Sorghum', rw: 'Amasaka' },
+  banana: { en: 'Banana', rw: 'Urutoki' },
+  soybean: { en: 'Soybean', rw: 'Soya' },
 };
 
 const PRACTICES = {
