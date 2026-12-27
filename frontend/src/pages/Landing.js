@@ -4,28 +4,37 @@ import './Landing.css';
 
 // The three ideas of EcoRise, shown beside the headline.
 const HERO_STEPS = [
-  ['Weekly advice by SMS', 'Based on the 7-day forecast for the farm, in Kinyarwanda or English.',
+  ['#how', 'Weekly advice by SMS', 'Based on the 7-day forecast for the farm, in Kinyarwanda or English.',
     'M7 17a4 4 0 1 1 .9-7.9A5.5 5.5 0 0 1 18.5 10 3.5 3.5 0 0 1 18 17H7zM9 20l-1 2M13 20l-1 2M17 20l-1 2'],
-  ['Farmers reply 1, 2 or 3', 'They say whether they used the practice, on any basic phone.',
+  ['#features', 'Farmers reply 1, 2 or 3', 'They say whether they used the practice, on any basic phone.',
     'M4 5h16v11H8l-4 4zM8 9h8M8 12h5'],
-  ['The cooperative sees what works', 'Adoption and satisfaction on one simple dashboard.',
+  ['/login', 'The cooperative sees what works', 'Adoption and satisfaction on one simple dashboard.',
     'M4 20V10M10 20V4M16 20v-7M22 20H2'],
 ];
 
 function HeroSteps() {
   return (
     <ul className="hero-steps" aria-label="How EcoRise works">
-      {HERO_STEPS.map(([title, text, d]) => (
-        <li key={title}>
-          <span className="hero-step-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
-          </span>
-          <div>
-            <strong>{title}</strong>
-            <span>{text}</span>
-          </div>
-        </li>
-      ))}
+      {HERO_STEPS.map(([href, title, text, d]) => {
+        const inner = (
+          <>
+            <span className="hero-step-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+            </span>
+            <div>
+              <strong>{title}</strong>
+              <span>{text}</span>
+            </div>
+          </>
+        );
+        return (
+          <li key={title}>
+            {href.startsWith('#')
+              ? <a href={href} className="hero-step">{inner}</a>
+              : <Link to={href} className="hero-step">{inner}</Link>}
+          </li>
+        );
+      })}
     </ul>
   );
 }

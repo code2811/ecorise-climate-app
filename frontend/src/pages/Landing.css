@@ -69,8 +69,10 @@
   background: #fff; border: 1px solid #DCE8D2; border-radius: 24px;
   box-shadow: 0 24px 48px -24px rgba(31, 90, 43, 0.35);
 }
-.hero-steps li { display: flex; gap: 1rem; align-items: flex-start; padding: 1.25rem; border-radius: 18px; }
-.hero-steps li + li { border-top: 1px solid #EDF3E7; border-radius: 0 0 18px 18px; }
+.hero-steps li + li { border-top: 1px solid #EDF3E7; }
+.hero-step { display: flex; gap: 1rem; align-items: flex-start; padding: 1.25rem; border-radius: 18px; color: inherit; text-decoration: none; }
+.hero-step:hover { background: #F4F9EF; }
+.hero-step:hover strong { color: var(--leaf); text-decoration: underline; }
 .hero-step-icon {
   flex-shrink: 0; width: 52px; height: 52px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center;
   background: #EAF4E2; color: var(--hill);
