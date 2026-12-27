@@ -146,7 +146,8 @@ summary { cursor: pointer; color: var(--green-dark); font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .phone-layout { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-start; }
 .phone {
-  flex: 0 1 380px; width: 100%; max-width: 380px; height: 640px; display: flex; flex-direction: column;
+  flex: 0 1 380px; width: 100%; max-width: 380px; height: min(640px, calc(100vh - 230px)); min-height: 360px; display: flex; flex-direction: column;
+  position: sticky; top: 80px;
   background: #fff; border: 10px solid #1f2a22; border-radius: 36px; overflow: hidden;
 }
 .phone-top { display: flex; flex-direction: column; align-items: center; padding: 0.75rem; border-bottom: 1px solid var(--border); background: #f3f6ef; }
@@ -164,7 +165,8 @@ summary { cursor: pointer; color: var(--green-dark); font-weight: 600; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
 .chip { background: #fff; color: var(--green-dark); border: 1px solid var(--green); padding: 0.4rem 0.8rem; min-height: 40px; border-radius: 999px; font-size: 0.88rem; }
 .chip:hover { background: var(--green-light); }
+.chip-num { min-width: 44px; justify-content: center; }
 .pill.sms-active { background: var(--green-light); color: var(--green-dark); }
 .pill.sms-pending { background: #fff3e0; color: #8a4b00; }
 .pill.sms-stopped { background: #eceff1; color: #455a64; }
-@media (max-width: 640px) { .phone { height: 560px; border-width: 6px; } }
+@media (max-width: 640px) { .phone { height: min(560px, calc(100vh - 120px)); border-width: 6px; position: static; } }

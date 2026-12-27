@@ -4,7 +4,8 @@ import api, { errorText } from '../api';
 
 // Acts as a farmer's basic phone, so you can try the SMS service
 // (and demo it) without sending real SMS.
-const SUGGESTIONS = ['ECORISE', '1', 'YEGO', 'YES', 'INAMA', 'ADVICE', 'HAGARIKA'];
+const NUMBERS = ['1', '2', '3', '4', '5'];
+const WORDS = ['ECORISE', 'YEGO', 'YES', 'INAMA', 'ADVICE', 'HAGARIKA'];
 const time = (d) => new Date(d).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 
 export default function Phone() {
@@ -109,11 +110,16 @@ export default function Phone() {
           <div className="card">
             <h3>Quick replies</h3>
             <div className="chips">
-              {SUGGESTIONS.map((s) => (
+              {NUMBERS.map((s) => (
+                <button key={s} type="button" className="chip chip-num" disabled={busy} onClick={() => send(null, s)}>{s}</button>
+              ))}
+            </div>
+            <div className="chips">
+              {WORDS.map((s) => (
                 <button key={s} type="button" className="chip" disabled={busy} onClick={() => send(null, s)}>{s}</button>
               ))}
             </div>
-            <p className="muted small">Numbers answer the last question: 1, 2 or 3 after advice, 1 to 5 for a rating.</p>
+            <p className="muted small">Numbers answer the last question. To pick several crops, type them in the phone, for example 1,2.</p>
           </div>
 
           {error && <div className="alert error">{error}</div>}
@@ -123,7 +129,7 @@ export default function Phone() {
               <h3>This farmer</h3>
               <p className="small">
                 Status: <strong>{farmer.status === 'pending' ? 'signing up' : farmer.status}</strong>
-                {farmer.language && <> · {farmer.language === 'rw' ? 'Kinyarwanda' : 'English'}</>}
+                {farmer.smsStep !== 'language' && <> · {farmer.language === 'rw' ? 'Kinyarwanda' : 'English'}</>}
               </p>
               {farmer.status !== 'pending' && <Link to={`/app/farmers/${farmer._id}`}>Open farmer page</Link>}
             </div>
