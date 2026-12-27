@@ -178,7 +178,7 @@ export default function Landing() {
         <div className="wrap foot-grid">
           <div>
             <div className="foot-brand"><img src="/logo-mark.png" alt="" /> EcoRise</div>
-            <p>Capstone project by Frida Kayiranga, BSc Software Engineering, African Leadership University (ALU).</p>
+            <p>Weekly climate advice by SMS for smallholder farmers.</p>
           </div>
           <nav className="foot-links" aria-label="Footer">
             <Link to="/login">Sign in</Link>
