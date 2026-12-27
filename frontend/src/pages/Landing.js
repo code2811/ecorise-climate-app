@@ -1,48 +1,32 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import './Landing.css';
 
-// A sample SMS conversation, as a farmer sees it on a basic phone (static, for the home page).
-const SAMPLE = {
-  rw: [
-    ['in', "EcoRise - Ibigori: Imvura nyinshi iteganyijwe mu minsi 7 (mm 86). Sukura imiyoboro y'amazi kandi ucukure cyangwa usane imirwanyasuri mbere y'imvura. Mwabikoze? Subiza 1 Yego, 2 Igice, 3 Ntibirakorwa."],
-    ['out', '1'],
-    ['in', 'Murakoze! Izi nama zabafashije ku ruhe rugero? Subiza kuva 1 (gake) kugeza 5 (cyane).'],
-    ['out', '5'],
-    ['in', 'Murakoze ku gitekerezo cyanyu!'],
-  ],
-  en: [
-    ['in', 'EcoRise - Maize: Heavy rain expected in the next 7 days (86 mm). Clear drainage channels and dig or repair anti-erosion trenches before the rain. Did you do it? Reply 1 Yes, 2 Partly, 3 Not yet.'],
-    ['out', '1'],
-    ['in', 'Thank you! How useful was this advice? Reply 1 (not useful) to 5 (very useful).'],
-    ['out', '5'],
-    ['in', 'Thank you for your feedback!'],
-  ],
-};
+// The three ideas of EcoRise, shown beside the headline.
+const HERO_STEPS = [
+  ['Weekly advice by SMS', 'Based on the 7-day forecast for the farm, in Kinyarwanda or English.',
+    'M7 17a4 4 0 1 1 .9-7.9A5.5 5.5 0 0 1 18.5 10 3.5 3.5 0 0 1 18 17H7zM9 20l-1 2M13 20l-1 2M17 20l-1 2'],
+  ['Farmers reply 1, 2 or 3', 'They say whether they used the practice, on any basic phone.',
+    'M4 5h16v11H8l-4 4zM8 9h8M8 12h5'],
+  ['The cooperative sees what works', 'Adoption and satisfaction on one simple dashboard.',
+    'M4 20V10M10 20V4M16 20v-7M22 20H2'],
+];
 
-function SmsCard() {
-  const [lang, setLang] = useState('rw');
+function HeroSteps() {
   return (
-    <figure className="sms-card" aria-label="Example of an EcoRise SMS conversation">
-      <div className="sms-head">
-        <div>
-          <div className="sms-name">EcoRise</div>
-          <div className="sms-sub">SMS on any phone</div>
-        </div>
-        <div className="lang-switch" role="group" aria-label="Language">
-          <button type="button" aria-pressed={lang === 'rw'} onClick={() => setLang('rw')}>RW</button>
-          <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>EN</button>
-        </div>
-      </div>
-      <div className="sms-body">
-        {SAMPLE[lang].map(([dir, text], i) => (
-          <p key={i} className={`sms ${dir === 'in' ? 'sms-in' : 'sms-out'}`}>{text}</p>
-        ))}
-      </div>
-      <figcaption className="sms-foot">
-        <span className="dot" aria-hidden="true" /> Reply saved: practice adopted, advice rated 5 of 5
-      </figcaption>
-    </figure>
+    <ul className="hero-steps" aria-label="How EcoRise works">
+      {HERO_STEPS.map(([title, text, d]) => (
+        <li key={title}>
+          <span className="hero-step-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+          </span>
+          <div>
+            <strong>{title}</strong>
+            <span>{text}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -99,7 +83,7 @@ export default function Landing() {
             <a href="#how" className="btn btn-ghost">See how it works</a>
           </div>
         </div>
-        <SmsCard />
+        <HeroSteps />
         <svg className="terraces" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 70 C240 30 480 40 720 70 S1200 110 1440 60 V160 H0Z" fill="#CFE5B8" />
           <path d="M0 100 C260 70 520 80 760 104 S1200 130 1440 96 V160 H0Z" fill="#9CCB6E" />
